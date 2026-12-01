@@ -32,6 +32,8 @@
 
 #include "stmlib/dsp/parameter_interpolator.h"
 
+#include "plaits/dsp/engine/internals/virtual_analog_vcf.h"
+
 using namespace std;
 
 namespace plaits {
@@ -73,25 +75,37 @@ void VirtualAnalogVCFEngine::Render(
   if (parameters.morph > 0.75f) {
     pw = 2.5f - parameters.morph * 2.0f;
   }
-  CONSTRAIN(pw, 0.5f, 0.98f);
+  CONSTRAIN(pw, 0.5f, PLAITS_INTERNAL(parameters.internal, VCF_MAX_PW));
   
-  float sub_gain = max(fabsf(parameters.morph - 0.5f) - 0.3f, 0.0f) * 5.0f;
+  const float sub_onset = PLAITS_INTERNAL(parameters.internal, VCF_SUB_ONSET);
+  float sub_gain = max(
+      fabsf(parameters.morph - 0.5f) - sub_onset, 0.0f) * 5.0f;
 
   oscillator_.Render(f0, pw, shape, out, size);
-  sub_oscillator_.Render(f0 * 0.501f, 0.5f, 1.0f, aux, size);
+  const float sub_ratio = PLAITS_INTERNAL(parameters.internal, VCF_SUB_RATIO);
+  sub_oscillator_.Render(f0 * sub_ratio, 0.5f, 1.0f, aux, size);
   
+  const float cutoff_span = PLAITS_INTERNAL(
+      parameters.internal, VCF_CUTOFF_SPAN);
   const float cutoff = f0 * SemitonesToRatio(
-      (parameters.timbre - 0.2f) * 120.0f);
+      (parameters.timbre - 0.2f) * cutoff_span);
+  const float max_cutoff = PLAITS_INTERNAL(
+      parameters.internal, VCF_MAX_CUTOFF) / kSampleRate;
+  const float stage2_q = PLAITS_INTERNAL(parameters.internal, VCF_STAGE2_Q);
 
-  float stage2_gain = 1.0f - (parameters.harmonics - 0.4f) * 4.0f;
+  const float four_pole = PLAITS_INTERNAL(parameters.internal, VCF_FOUR_POLE);
+  float stage2_gain = 1.0f - (parameters.harmonics - four_pole) * 4.0f;
   CONSTRAIN(stage2_gain, 0.0f, 1.0f);
   
   const float resonance = 2.667f * \
-      max(fabsf(parameters.harmonics - 0.5f) - 0.125f, 0.0f);
+      max(fabsf(parameters.harmonics - 0.5f) -
+          PLAITS_INTERNAL(parameters.internal, VCF_DEAD_ZONE), 0.0f);
   const float resonance_sqr = resonance * resonance;
-  const float q = resonance_sqr * resonance_sqr * 48.0f;
+  const float q = resonance_sqr * resonance_sqr * \
+      PLAITS_INTERNAL(parameters.internal, VCF_MAX_Q);
   float gain = (parameters.harmonics - 0.7f) + 0.85f;
   CONSTRAIN(gain, 0.7f - resonance_sqr * 0.3f, 1.0f);
+  gain *= PLAITS_INTERNAL(parameters.internal, VCF_DRIVE);
 
   ParameterInterpolator sub_gain_modulation(
       &previous_sub_gain_, sub_gain, size);
@@ -104,12 +118,12 @@ void VirtualAnalogVCFEngine::Render(
   ParameterInterpolator gain_modulation(&previous_gain_, gain, size);
   
   for (size_t i = 0; i < size; ++i) {
-    const float cutoff = min(cutoff_modulation.Next(), 0.25f);
+    const float cutoff = min(cutoff_modulation.Next(), max_cutoff);
     const float q = q_modulation.Next();
     const float stage2_gain = stage2_gain_modulation.Next();
 
     svf_[0].set_f_q<FREQUENCY_FAST>(cutoff, 0.5f + q);
-    svf_[1].set_f_q<FREQUENCY_FAST>(cutoff, 0.5f + 0.025f * q);
+    svf_[1].set_f_q<FREQUENCY_FAST>(cutoff, 0.5f + stage2_q * q);
     
     const float gain = gain_modulation.Next();
     const float input = SoftClip(

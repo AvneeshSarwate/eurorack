@@ -31,7 +31,19 @@
 
 namespace plaits {
 
-#define PLAITS_GRAIN_INTERNALS(X)
+// OUT: grainlets (oscillator/grainlet_oscillator.h), AUX: Z oscillator;
+// mapping in engine/grain_engine.cc.
+#define PLAITS_GRAIN_INTERNALS(X) \
+  X(GR_FORMANT_SPAN, "Formant Span", "st", 24.0f, 96.0f, 84.0f, INTERNAL_LINEAR) \
+  X(GR_FORMANT_SPREAD, "Formant Spread", "st", 0.0f, 48.0f, 24.0f, INTERNAL_LINEAR) \
+  X(GR_Z_SPAN, "Z Span", "st", 24.0f, 120.0f, 96.0f, INTERNAL_LINEAR) \
+  X(GR_WINDOW_SQUEEZE, "Window Squeeze", "x", 2.0f, 60.0f, 15.0f, INTERNAL_LOG) \
+  X(GR_WINDOW_STRETCH, "Window Stretch", "x", 2.0f, 60.0f, 14.5f, INTERNAL_LOG) \
+  X(GR_BLEED, "Carrier Bleed", "x", 0.0f, 4.0f, 1.0f, INTERNAL_LINEAR) \
+  X(GR_FORMANT_BASE, "Formant Base", "st", 0.0f, 60.0f, 24.0f, INTERNAL_LINEAR) \
+  X(GR_FORMANT2_LEVEL, "Formant 2 Level", "x", 0.0f, 2.0f, 1.0f, INTERNAL_LINEAR) \
+  X(GR_SHAPE_TAMING, "Shape Taming", "x", 0.0f, 96.0f, 24.0f, INTERNAL_LINEAR) \
+  X(GR_LOW_CUT, "Low Cut", "x", 0.05f, 1.0f, 0.3f, INTERNAL_LOG)
 
 PLAITS_DECLARE_INTERNALS(Grain, PLAITS_GRAIN_INTERNALS)
 

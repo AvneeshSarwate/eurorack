@@ -31,7 +31,20 @@
 
 namespace plaits {
 
-#define PLAITS_VIRTUAL_ANALOG_INTERNALS(X)
+// engine/virtual_analog_engine.cc (VA_VARIANT 2); notch depth in
+// oscillator/variable_saw_oscillator.h.
+#define PLAITS_VIRTUAL_ANALOG_INTERNALS(X) \
+  X(VA_SYNC_RANGE, "Sync Range", "st", 12.0f, 72.0f, 48.0f, INTERNAL_LINEAR) \
+  X(VA_DETUNE_BEAT, "Detune Beat", "ct", -30.0f, 30.0f, 1.0f, INTERNAL_LINEAR) \
+  X(VA_NOTCH_DEPTH, "Notch Depth", "", 0.0f, 1.0f, 0.2f, INTERNAL_LINEAR) \
+  X(VA_SQUARE_LEVEL, "Square Level", "", 0.0f, 1.0f, 0.3f, INTERNAL_LINEAR) \
+  X(VA_SAW_LEVEL, "Saw Level", "", 0.0f, 1.0f, 0.5f, INTERNAL_LINEAR) \
+  X(VA_MIN_PW, "Min Pulse Width", "", 0.005f, 0.5f, 0.005f, INTERNAL_LOG) \
+  X(VA_SAW_PW_SCALE, "Saw PW Scale", "x", 0.8f, 1.5f, 1.1f, INTERNAL_LINEAR) \
+  X(VA_SYNC_ONSET, "Sync Onset", "", 0.2f, 0.95f, 0.5f, INTERNAL_LINEAR) \
+  X(VA_SQUARE_FADE, "Square Fade", "x", 1.0f, 32.0f, 8.0f, INTERNAL_LOG) \
+  X(VA_AUX_PW_ONSET, "Aux PW Onset", "", 0.3f, 0.95f, 0.66f, INTERNAL_LINEAR) \
+  X(VA_AUX_DIFFERENCE, "Aux Difference", "", -1.0f, 1.0f, 1.0f, INTERNAL_LINEAR)
 
 PLAITS_DECLARE_INTERNALS(VirtualAnalog, PLAITS_VIRTUAL_ANALOG_INTERNALS)
 

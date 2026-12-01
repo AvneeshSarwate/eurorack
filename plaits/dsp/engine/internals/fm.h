@@ -31,7 +31,16 @@
 
 namespace plaits {
 
-#define PLAITS_FM_INTERNALS(X)
+// engine/fm_engine.cc.
+#define PLAITS_FM_INTERNALS(X) \
+  X(FM_MAX_INDEX, "Max Index", "", 0.25f, 8.0f, 2.0f, INTERNAL_LOG) \
+  X(FM_FEEDBACK, "Feedback Depth", "", 0.0f, 1.0f, 0.25f, INTERNAL_LINEAR) \
+  X(FM_RATIO_DETUNE, "Ratio Detune", "st", -12.0f, 12.0f, 0.0f, INTERNAL_LINEAR) \
+  X(FM_SUB_OCTAVE, "Sub Octave", "", 0.0f, 3.0f, 1.0f, INTERNAL_STEPPED) \
+  X(FM_CHAOS, "Chaos Depth", "", 0.0f, 0.9f, 0.5f, INTERNAL_LINEAR) \
+  X(FM_FEEDBACK_TONE, "Feedback Tone", "", 0.01f, 1.0f, 0.05f, INTERNAL_LOG) \
+  X(FM_SUB_PM, "Sub PM Depth", "", 0.0f, 1.0f, 0.25f, INTERNAL_LINEAR) \
+  X(FM_INDEX_CURVE, "Index Curve", "", 1.0f, 3.0f, 2.0f, INTERNAL_LINEAR)
 
 PLAITS_DECLARE_INTERNALS(Fm, PLAITS_FM_INTERNALS)
 

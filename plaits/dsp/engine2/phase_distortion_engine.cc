@@ -30,9 +30,11 @@
 #include "plaits/dsp/engine2/phase_distortion_engine.h"
 
 #include <algorithm>
+#include <cmath>
 
 #include "stmlib/dsp/parameter_interpolator.h"
 
+#include "plaits/dsp/engine/internals/phase_distortion.h"
 #include "plaits/dsp/oscillator/sine_oscillator.h"
 #include "plaits/resources.h"
 
@@ -40,6 +42,15 @@ namespace plaits {
 
 using namespace std;
 using namespace stmlib;
+
+// Sine() only wraps positive phases. With a square-ish modulator and a large
+// index, the band-limited steps' undershoot can pull the phase below zero.
+inline float SinePositive(float phase) {
+  if (phase < 0.0f) {
+    phase -= static_cast<float>(static_cast<int32_t>(phase)) - 1.0f;
+  }
+  return Sine(phase);
+}
 
 void PhaseDistortionEngine::Init(BufferAllocator* allocator) {
   modulator_.Init();
@@ -61,26 +72,35 @@ void PhaseDistortionEngine::Render(
   const float modulator_f = min(0.25f, f0 * SemitonesToRatio(Interpolate(
       lut_fm_frequency_quantizer,
       parameters.harmonics,
-      128.0f)));
-  const float pw = 0.5f + parameters.morph * 0.49f;
-  const float amount = 8.0f * parameters.timbre * parameters.timbre * \
-      (1.0f - modulator_f * 3.8f);
+      128.0f) + PLAITS_INTERNAL(parameters.internal, PD_MOD_DETUNE)));
+  const float pw = 0.5f + parameters.morph * \
+      PLAITS_INTERNAL(parameters.internal, PD_SKEW_RANGE);
+  const float index_curve = PLAITS_INTERNAL(
+      parameters.internal, PD_INDEX_CURVE);
+  const float timbre_curved = index_curve == 2.0f
+      ? parameters.timbre * parameters.timbre
+      : powf(parameters.timbre, index_curve);
+  const float amount = PLAITS_INTERNAL(parameters.internal, PD_MAX_INDEX) * \
+      timbre_curved * \
+      (1.0f - modulator_f * PLAITS_INTERNAL(parameters.internal, PD_HF_TAMING));
+  const float modulator_shape = PLAITS_INTERNAL(
+      parameters.internal, PD_MOD_SHAPE);
   
   // Upsample by 2x
   float* synced = &temp_buffer_[0];
   float* free_running = &temp_buffer_[2 * size];
   shaper_.Render<true, true>(
-      f0, modulator_f, pw, 0.0f, amount, synced, 2 * size);
+      f0, modulator_f, pw, modulator_shape, amount, synced, 2 * size);
   modulator_.Render<false, true>(
-      f0, modulator_f, pw, 0.0f, amount, free_running, 2 * size);
+      f0, modulator_f, pw, modulator_shape, amount, free_running, 2 * size);
   
   for (size_t i = 0; i < size; ++i) {
     // Naive 0.5x downsampling.
-    out[i] = 0.5f * Sine(*synced++ + 0.25f);
-    out[i] += 0.5f * Sine(*synced++ + 0.25f);
+    out[i] = 0.5f * SinePositive(*synced++ + 0.25f);
+    out[i] += 0.5f * SinePositive(*synced++ + 0.25f);
     
-    aux[i] = 0.5f * Sine(*free_running++ + 0.25f);
-    aux[i] += 0.5f * Sine(*free_running++ + 0.25f);
+    aux[i] = 0.5f * SinePositive(*free_running++ + 0.25f);
+    aux[i] += 0.5f * SinePositive(*free_running++ + 0.25f);
   }
 }
 
