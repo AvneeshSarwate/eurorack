@@ -30,6 +30,7 @@
 #define PLAITS_DSP_ENGINE_ENGINE_H_
 
 #include "plaits/dsp/dsp.h"
+#include "plaits/dsp/engine/internals.h"
 
 #include "stmlib/dsp/units.h"
 #include "stmlib/utils/buffer_allocator.h"
@@ -56,6 +57,11 @@ struct EngineParameters {
   float morph;
   float harmonics;
   float accent;
+#ifdef PLAITS_PORTABLE
+  // Browser port: per-voice values of the engine's internals, indexed by its
+  // enum in plaits/dsp/engine/internals/<engine>.h. Null means firmware values.
+  const float* internal;
+#endif  // PLAITS_PORTABLE
 };
 
 struct PostProcessingSettings {

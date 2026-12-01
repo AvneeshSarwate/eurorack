@@ -59,6 +59,10 @@ void BassDrumEngine::Render(
       max(1.0f - 16.0f * f0, 0.0f);
   
   const bool sustain = parameters.trigger & TRIGGER_UNPATCHED;
+
+  PLAITS_SET_INTERNAL(analog_bass_drum_, parameters.internal);
+  PLAITS_SET_INTERNAL(synthetic_bass_drum_, parameters.internal);
+  const float drive_floor = PLAITS_INTERNAL(parameters.internal, BD_DRIVE_FLOOR);
   
   analog_bass_drum_.Render(
       sustain,
@@ -73,7 +77,7 @@ void BassDrumEngine::Render(
       size);
 
   overdrive_.Process(
-      0.5f + 0.5f * drive,
+      drive_floor + (1.0f - drive_floor) * drive,
       out,
       size);
 

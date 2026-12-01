@@ -2,6 +2,8 @@
 
 #include "plaits/browser/src/params.h"
 
+#include "plaits/dsp/engine/internals/all.h"
+
 #include <string>
 #include <vector>
 
@@ -84,7 +86,8 @@ struct Table {
         "Key", "Random", "Bend", "Pressure", "Slide", "Mod Wheel"};
     const char* target_names[NUM_TARGETS] = {
         "Pitch", "Harmonics", "Timbre", "Morph", "Level",
-        "Out/Aux", "Accent", "LPG Colour", "LPG Decay"};
+        "Out/Aux", "Accent", "LPG Colour", "LPG Decay",
+        "Internal A", "Internal B", "Internal C", "Internal D"};
     for (uint32_t t = 0; t < NUM_TARGETS; ++t) {
       for (uint32_t s = 0; s < NUM_SOURCES; ++s) {
         // Velocity drives accent by default, so struck engines respond to
@@ -92,6 +95,28 @@ struct Table {
         double def = (t == TGT_ACCENT && s == SRC_VELOCITY) ? 1.0 : 0.0;
         Add(MatrixParam(t, s),
             std::string(source_names[s]) + " > " + target_names[t], -1, 1, def);
+      }
+    }
+
+    // Internals are named "<name> (<unit>)"; the engine is implied by the id.
+    for (int e = 0; e < kNumEngines; ++e) {
+      int count = 0;
+      const plaits::InternalInfo* info = plaits::EngineInternals(e, &count);
+      for (int k = 0; k < count; ++k) {
+        const plaits::InternalInfo& i = info[k];
+        std::string name = i.name;
+        if (i.unit && *i.unit) name += std::string(" (") + i.unit + ")";
+        uint32_t flags = 0;
+        if (i.flags & plaits::INTERNAL_STEPPED) flags |= PARAM_STEPPED;
+        if (i.flags & plaits::INTERNAL_LOG) flags |= PARAM_LOG;
+        Add(InternalParam(e, k), name, i.min_value, i.max_value,
+            i.default_value, flags);
+      }
+      const char* slot_names[kNumInternalSlots] = {
+          "Slot A", "Slot B", "Slot C", "Slot D"};
+      for (int slot = 0; slot < kNumInternalSlots; ++slot) {
+        Add(InternalSlotParam(e, slot), slot_names[slot], -1,
+            plaits::kMaxInternals - 1, slot < count ? slot : -1, S);
       }
     }
 

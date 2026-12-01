@@ -37,6 +37,7 @@
 #include "stmlib/dsp/units.h"
 
 #include "plaits/dsp/dsp.h"
+#include "plaits/dsp/engine/internals/bass_drum.h"
 #include "plaits/dsp/oscillator/sine_oscillator.h"
 
 namespace plaits {
@@ -82,24 +83,29 @@ class AnalogBassDrum {
       float self_fm_amount,
       float* out,
       size_t size) {
-    const int kTriggerPulseDuration = 1.0e-3f * kSampleRate;
-    const int kFMPulseDuration = 6.0e-3f * kSampleRate;
-    const float kPulseDecayTime = 0.2e-3f * kSampleRate;
+    const int kTriggerPulseDuration =
+        PLAITS_INTERNAL(internal_, BD_CLICK_WIDTH) * 1.0e-3f * kSampleRate;
+    const int kFMPulseDuration =
+        PLAITS_INTERNAL(internal_, BD_ATTACK_FM_TIME) * 1.0e-3f * kSampleRate;
+    const float kPulseDecayTime =
+        PLAITS_INTERNAL(internal_, BD_CLICK_TAIL) * 1.0e-3f * kSampleRate;
     const float kPulseFilterTime = 0.1e-3f * kSampleRate;
     const float kRetrigPulseDuration = 0.05f * kSampleRate;
     
     const float scale = 0.001f / f0;
-    const float q = 1500.0f * stmlib::SemitonesToRatio(decay * 80.0f);
+    const float q = PLAITS_INTERNAL(internal_, BD_RESONANCE) *
+        stmlib::SemitonesToRatio(decay * 80.0f);
     const float tone_f = std::min(
         4.0f * f0 * stmlib::SemitonesToRatio(tone * 108.0f),
         1.0f);
-    const float exciter_leak = 0.08f * (tone + 0.25f);
+    const float exciter_leak = PLAITS_INTERNAL(internal_, BD_CLICK_LEAK) *
+        (tone + 0.25f);
       
 
     if (trigger) {
       pulse_remaining_samples_ = kTriggerPulseDuration;
       fm_pulse_remaining_samples_ = kFMPulseDuration;
-      pulse_height_ = 3.0f + 7.0f * accent;
+      pulse_height_ = PLAITS_INTERNAL(internal_, BD_CLICK_LEVEL) + 7.0f * accent;
       lp_out_ = 0.0f;
     }
     
@@ -133,7 +139,8 @@ class AnalogBassDrum {
         --fm_pulse_remaining_samples_;
         fm_pulse = 1.0f;
         // C39 / C52
-        retrig_pulse_ = fm_pulse_remaining_samples_ ? 0.0f : -0.8f;
+        retrig_pulse_ = fm_pulse_remaining_samples_
+            ? 0.0f : -PLAITS_INTERNAL(internal_, BD_RETRIGGER_BUMP);
       } else {
         // C39 / R161
         retrig_pulse_ *= 1.0f - 1.0f / kRetrigPulseDuration;
@@ -147,8 +154,10 @@ class AnalogBassDrum {
       float punch = 0.7f + Diode(10.0f * lp_out_ - 1.0f);
 
       // Q43 / R165
-      float attack_fm = fm_pulse_lp_ * 1.7f * attack_fm_amount;
-      float self_fm = punch * 0.08f * self_fm_amount;
+      float attack_fm = fm_pulse_lp_ *
+          PLAITS_INTERNAL(internal_, BD_ATTACK_FM_DEPTH) * attack_fm_amount;
+      float self_fm = punch * PLAITS_INTERNAL(internal_, BD_SELF_FM_DEPTH) *
+          self_fm_amount;
       float f = f0 * (1.0f + attack_fm + self_fm);
       CONSTRAIN(f, 0.0f, 0.4f);
 
@@ -171,6 +180,8 @@ class AnalogBassDrum {
   }
 
  private:
+  PLAITS_INTERNAL_MEMBER
+
   int pulse_remaining_samples_;
   int fm_pulse_remaining_samples_;
   float pulse_;

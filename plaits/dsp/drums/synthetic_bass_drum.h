@@ -35,6 +35,7 @@
 #include "stmlib/utils/random.h"
 
 #include "plaits/dsp/dsp.h"
+#include "plaits/dsp/engine/internals/bass_drum.h"
 #include "plaits/dsp/oscillator/sine_oscillator.h"
 
 namespace plaits {
@@ -150,7 +151,8 @@ class SyntheticBassDrum {
 
     const float body_env_decay = 1.0f - 1.0f / (0.02f * kSampleRate) * \
         stmlib::SemitonesToRatio(-decay * 60.0f);
-    const float transient_env_decay = 1.0f - 1.0f / (0.005f * kSampleRate);
+    const float transient_env_decay = 1.0f - 1.0f / (
+        PLAITS_INTERNAL(internal_, BD_AUX_TRANSIENT) * 1.0e-3f * kSampleRate);
     const float tone_f = std::min(
         4.0f * f0 * stmlib::SemitonesToRatio(tone * 108.0f),
         1.0f);
@@ -186,7 +188,8 @@ class SyntheticBassDrum {
           phase_ = 0.25f;
         } else {
           fm_ *= fm_decay;
-          float fm = 1.0f + fm_envelope_amount * 3.5f * fm_lp_;
+          float fm = 1.0f + fm_envelope_amount *
+              PLAITS_INTERNAL(internal_, BD_AUX_FM_DEPTH) * fm_lp_;
           phase_ += std::min(f0_mod.Next() * fm, 0.5f);
           if (phase_ >= 1.0f) {
             phase_ -= 1.0f;
@@ -219,6 +222,8 @@ class SyntheticBassDrum {
   }
 
  private:
+  PLAITS_INTERNAL_MEMBER
+
   float f0_;
   float phase_;
   float phase_noise_;

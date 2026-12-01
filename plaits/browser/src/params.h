@@ -16,6 +16,8 @@ enum ParamFlags : uint32_t {
   PARAM_STEPPED = 1u << 0,
   // Per-note offsets (paramMod events) are accepted for this parameter.
   PARAM_PER_NOTE = 1u << 1,
+  // Exponential scale: knobs and matrix modulation move in log space.
+  PARAM_LOG = 1u << 2,
 };
 
 enum GlobalParam : uint32_t {
@@ -103,10 +105,33 @@ enum ModTarget : uint32_t {
   TGT_ACCENT = 6,
   TGT_LPG_COLOUR = 7,
   TGT_LPG_DECAY = 8,
-  NUM_TARGETS = 9,
+  // Engine internals, through the four per-engine slots (see below).
+  TGT_INTERNAL_A = 9,
+  TGT_INTERNAL_B = 10,
+  TGT_INTERNAL_C = 11,
+  TGT_INTERNAL_D = 12,
+  NUM_TARGETS = 13,
 };
+const int kNumInternalSlots = 4;
 const uint32_t kMatrixBase = 1000;
 const uint32_t kMatrixStride = 16;
+
+// Engine internals: 2000 + 16 * engine + k. k < 12 is internal k of that
+// engine (plaits/dsp/engine/internals/), in its own unit, defaulting to the
+// firmware constant. k = 12..15 picks which internal the matrix targets
+// Internal A..D move while that engine is selected (-1: none). Full matrix
+// amount sweeps the internal's whole range.
+const uint32_t kInternalBase = 2000;
+const uint32_t kInternalStride = 16;
+const uint32_t kInternalSlotField = 12;
+const int kNumEngines = 24;
+
+inline uint32_t InternalParam(int engine, int k) {
+  return kInternalBase + kInternalStride * engine + k;
+}
+inline uint32_t InternalSlotParam(int engine, int slot) {
+  return InternalParam(engine, kInternalSlotField + slot);
+}
 
 inline uint32_t EnvParam(int env, uint32_t field) {
   return kEnvBase + kEnvStride * env + field;

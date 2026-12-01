@@ -2,6 +2,8 @@
 
 #include "plaits/browser/src/synth.h"
 
+#include "plaits/dsp/engine/internals/all.h"
+
 #include <math.h>
 
 #include <algorithm>
@@ -553,6 +555,32 @@ void Synth::RenderVoice(SynthVoice& v, float* out) {
   m.accent_override = Clamp(P(P_ACCENT) + o[P_ACCENT] + mod[TGT_ACCENT], 0.0f, 1.0f);
   m.lpg_bypass_override = !vactrol;
   if (v.retrigger_blocks > 0) --v.retrigger_blocks;
+
+  // Engine internals: the instance values, plus the matrix on whichever
+  // internals this engine's slots point at, moved in normalized (or log) space.
+  float internal[plaits::kMaxInternals];
+  int internal_count = 0;
+  const plaits::InternalInfo* info = plaits::EngineInternals(engine, &internal_count);
+  for (int k = 0; k < internal_count; ++k) {
+    internal[k] = P(InternalParam(engine, k));
+  }
+  for (int slot = 0; slot < kNumInternalSlots; ++slot) {
+    const float amount = mod[TGT_INTERNAL_A + slot];
+    const int k = static_cast<int>(P(InternalSlotParam(engine, slot)));
+    if (amount == 0.0f || k < 0 || k >= internal_count) continue;
+    const plaits::InternalInfo& i = info[k];
+    if (i.flags & plaits::INTERNAL_LOG) {
+      const float span = logf(i.max_value / i.min_value);
+      const float u = Clamp(logf(internal[k] / i.min_value) / span + amount, 0.0f, 1.0f);
+      internal[k] = i.min_value * expf(u * span);
+    } else {
+      const float span = i.max_value - i.min_value;
+      const float u = Clamp((internal[k] - i.min_value) / span + amount, 0.0f, 1.0f);
+      internal[k] = i.min_value + u * span;
+    }
+    if (i.flags & plaits::INTERNAL_STEPPED) internal[k] = roundf(internal[k]);
+  }
+  m.internal = internal;
 
   plaits::Voice::Frame frames[kBlock];
   v.plaits.Render(patch, m, frames, kBlock);

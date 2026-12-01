@@ -171,6 +171,8 @@ struct Modulations {
   // accent_override < 0 keeps the hardware behaviour.
   float accent_override;
   bool lpg_bypass_override;
+  // Per-voice engine internals (see EngineParameters::internal), or null.
+  const float* internal;
 #endif  // PLAITS_PORTABLE
 };
 

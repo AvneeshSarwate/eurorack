@@ -139,6 +139,9 @@ void Voice::Render(
     reload_user_data_ = false;
   }
   EngineParameters p;
+#ifdef PLAITS_PORTABLE
+  p.internal = modulations.internal;
+#endif  // PLAITS_PORTABLE
 
   bool rising_edge = trigger_state_ && !previous_trigger_state;
   float note = (modulations.note + previous_note_) * 0.5f;
