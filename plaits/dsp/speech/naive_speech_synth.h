@@ -33,6 +33,7 @@
 #include "stmlib/dsp/filter.h"
 
 #include "plaits/dsp/dsp.h"
+#include "plaits/dsp/engine/internals/speech.h"
 #include "plaits/dsp/oscillator/oscillator.h"
 
 namespace plaits {
@@ -59,6 +60,8 @@ class NaiveSpeechSynth {
       size_t size);
 
  private:
+  PLAITS_INTERNAL_MEMBER
+
   struct Formant {
     uint8_t frequency;
     uint8_t amplitude;

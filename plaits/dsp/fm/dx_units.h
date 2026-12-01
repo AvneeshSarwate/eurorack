@@ -186,7 +186,10 @@ inline float KeyboardScaling(float note, const Patch::KeyboardScaling& ks) {
   return t * depth * 0.02677f;
 }
 
-inline float FrequencyRatio(const Patch::Operator& op) {
+// detune_step: semitones per step of the operator's detune (0.015 on a DX7).
+inline float FrequencyRatio(
+    const Patch::Operator& op,
+    float detune_step = 0.015f) {
   const float detune = op.mode == 0 && op.fine
       ? 1.0f + 0.01f * float(op.fine)
       : 1.0f;
@@ -194,7 +197,7 @@ inline float FrequencyRatio(const Patch::Operator& op) {
   float base = op.mode == 0
       ? lut_coarse[op.coarse]
       : float(int(op.coarse & 3) * 100 + op.fine) * 0.39864f;
-  base += (float(op.detune) - 7.0f) * 0.015f;
+  base += (float(op.detune) - 7.0f) * detune_step;
 
   return stmlib::SemitonesToRatioSafe(base) * detune;
 }

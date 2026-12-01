@@ -175,6 +175,8 @@ class LPCSpeechSynthController {
       size_t size);
   
  private:
+  PLAITS_INTERNAL_MEMBER
+
   float clock_phase_;
   float sample_[2];
   float next_sample_[2];

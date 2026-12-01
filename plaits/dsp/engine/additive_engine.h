@@ -57,6 +57,9 @@ class AdditiveEngine : public Engine {
       float centroid,
       float slope,
       float bumps,
+      float bump_phase,
+      int contrast,
+      float smoothing,
       float* amplitudes,
       const int* harmonic_indices,
       size_t num_harmonics);

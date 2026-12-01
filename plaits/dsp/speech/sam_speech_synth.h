@@ -30,6 +30,7 @@
 #define PLAITS_DSP_SPEECH_SAM_SPEECH_SYNTH_H_
 
 #include "plaits/dsp/dsp.h"
+#include "plaits/dsp/engine/internals/speech.h"
 
 namespace plaits {
   
@@ -55,6 +56,8 @@ class SAMSpeechSynth {
       size_t size);
 
  private:
+  PLAITS_INTERNAL_MEMBER
+
   void InterpolatePhonemeData(
       float phoneme,
       float formant_shift,

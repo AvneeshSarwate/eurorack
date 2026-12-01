@@ -75,6 +75,8 @@ class FMVoice {
   }
   
  private:
+  PLAITS_INTERNAL_MEMBER
+
   const fm::Patch* patch_;
 
   fm::Lfo lfo_;

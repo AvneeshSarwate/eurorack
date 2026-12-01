@@ -111,6 +111,10 @@ void NaiveSpeechSynth::Render(
     frequency *= 0.5f;
   }
   
+  pulse_coloration_.set_f_q<FREQUENCY_DIRTY>(
+      PLAITS_INTERNAL(internal_, SP_GLOTTAL_TONE) / kSampleRate, 0.5f);
+  const float formant_q = PLAITS_INTERNAL(internal_, SP_FORMANT_Q);
+
   // Generate excitation signal (glottal pulse).
   pulse_.Render<OSCILLATOR_SHAPE_IMPULSE_TRAIN>(
       frequency, 0.5f, excitation, size);
@@ -152,7 +156,7 @@ void NaiveSpeechSynth::Render(
     if (click_duration_ && i == 0) {
       f *= 0.5f;
     }
-    filter_[i].set_f_q<FREQUENCY_DIRTY>(f, 20.0f);
+    filter_[i].set_f_q<FREQUENCY_DIRTY>(f, formant_q);
     filter_[i].ProcessAdd<FILTER_MODE_BAND_PASS>(excitation, output, size, a);
   }
 }

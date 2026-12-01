@@ -58,6 +58,7 @@ void FMVoice::Render(float* buffer, size_t size) {
   if (!patch_) {
     return;
   }
+  PLAITS_SET_INTERNAL(voice_, internal_);
   voice_.Render(parameters_, buffer, size);
 }
 
@@ -106,6 +107,10 @@ void SixOpEngine::Render(
     float* aux,
     size_t size,
     bool* already_enveloped) {
+  for (int i = 0; i < kNumSixOpVoices; ++i) {
+    PLAITS_SET_INTERNAL(voice_[i], parameters.internal);
+  }
+
   int patch_index = patch_index_quantizer_.Process(
       parameters.harmonics * 1.02f);
   
@@ -168,8 +173,9 @@ void SixOpEngine::Render(
   rendered_voice_ = (rendered_voice_ + 1) % kNumSixOpVoices;
   voice_[rendered_voice_].Render(temp_buffer_, size * kNumSixOpVoices);
 
+  const float drive = PLAITS_INTERNAL(parameters.internal, SO_DRIVE);
   for (size_t i = 0; i < size; ++i) {
-    aux[i] = out[i] = SoftClip(temp_buffer_[i] * 0.25f);
+    aux[i] = out[i] = SoftClip(temp_buffer_[i] * drive);
   }
   copy(
       &temp_buffer_[size],
