@@ -31,6 +31,8 @@
 
 #include "stmlib/dsp/filter.h"
 
+#include "plaits/dsp/engine/internals/modal.h"
+
 namespace plaits {
 
 const int kMaxNumModes = 24;
@@ -121,7 +123,12 @@ class Resonator {
       size_t size);
   
  private:
+  PLAITS_INTERNAL_MEMBER
+
+  void ComputeModeAmplitudes(float position);
+
   int resolution_;
+  float position_;
   
   float mode_amplitude_[kMaxNumModes];
   ResonatorSvf<kModeBatchSize> mode_filters_[kMaxNumModes / kModeBatchSize];

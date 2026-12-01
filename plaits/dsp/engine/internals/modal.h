@@ -31,7 +31,21 @@
 
 namespace plaits {
 
-#define PLAITS_MODAL_INTERNALS(X)
+// physical_modelling/modal_voice.cc (exciter), physical_modelling/resonator.cc
+// (modes) and engine/modal_engine.cc (Structure Slew).
+#define PLAITS_MODAL_INTERNALS(X) \
+  X(MD_POSITION, "Strike Position", "", 0.0f, 0.5f, 0.015f, INTERNAL_LINEAR) \
+  X(MD_Q_BASE, "Decay Base", "", 50.0f, 5000.0f, 500.0f, INTERNAL_LOG) \
+  X(MD_STIFFNESS_DECAY, "Stiffness Decay", "", 0.85f, 1.0f, 0.98f, INTERNAL_LINEAR) \
+  X(MD_HIGH_MODE_SUSTAIN, "High Mode Sustain", "", 0.01f, 1.0f, 0.15f, INTERNAL_LOG) \
+  X(MD_MALLET_RANGE, "Mallet Range", "st", 24.0f, 96.0f, 60.0f, INTERNAL_LINEAR) \
+  X(MD_MALLET_Q, "Mallet Q", "", 0.5f, 4.0f, 1.5f, INTERNAL_LOG) \
+  X(MD_STRIKE_LEVEL, "Strike Level", "", 0.03f, 0.5f, 0.12f, INTERNAL_LOG) \
+  X(MD_ANCHOR_PARTIAL, "Anchor Partial", "", 1.0f, 8.0f, 3.0f, INTERNAL_STEPPED) \
+  X(MD_MODES, "Modes", "", 4.0f, 24.0f, 24.0f, INTERNAL_STEPPED) \
+  X(MD_BOW_LEVEL, "Bow Level", "", 1.0f, 16.0f, 4.0f, INTERNAL_LOG) \
+  X(MD_DECAY_SPAN, "Decay Span", "", 40.0f, 100.0f, 79.7f, INTERNAL_LINEAR) \
+  X(MD_STRUCTURE_SLEW, "Structure Slew", "", 0.001f, 1.0f, 0.01f, INTERNAL_LOG)
 
 PLAITS_DECLARE_INTERNALS(Modal, PLAITS_MODAL_INTERNALS)
 

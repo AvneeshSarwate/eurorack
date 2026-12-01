@@ -31,7 +31,21 @@
 
 namespace plaits {
 
-#define PLAITS_SNARE_DRUM_INTERNALS(X)
+// OUT: analog snare drum (drums/analog_snare_drum.h); AUX: synthetic snare
+// drum (drums/synthetic_snare_drum.h).
+#define PLAITS_SNARE_DRUM_INTERNALS(X) \
+  X(SD_SHELL_STRETCH, "Shell Stretch", "x", 0.25f, 2.0f, 1.0f, INTERNAL_LOG) \
+  X(SD_WIRE_TONE, "Wire Tone", "x", 4.0f, 40.0f, 16.0f, INTERNAL_LOG) \
+  X(SD_WIRE_DECAY_SPAN, "Wire Decay Span", "st", 24.0f, 72.0f, 50.0f, INTERNAL_LINEAR) \
+  X(SD_AUX_BODY_RATIO, "Aux Body Ratio", "x", 1.0f, 3.0f, 1.47f, INTERNAL_LOG) \
+  X(SD_SHELL_Q, "Shell Q", "", 500.0f, 8000.0f, 2000.0f, INTERNAL_LOG) \
+  X(SD_OVERTONE_DECAY, "Overtone Decay", "", 0.05f, 1.0f, 0.25f, INTERNAL_LOG) \
+  X(SD_CLICK_WIDTH, "Click Width", "ms", 0.2f, 5.0f, 1.0f, INTERNAL_LOG) \
+  X(SD_CLICK_LEVEL, "Click Level", "", 0.5f, 10.0f, 3.0f, INTERNAL_LINEAR) \
+  X(SD_SHELL_DRIVE, "Shell Drive", "x", 0.25f, 4.0f, 1.0f, INTERNAL_LOG) \
+  X(SD_AUX_FM_DEPTH, "Aux FM Depth", "", 0.0f, 8.0f, 4.0f, INTERNAL_LINEAR) \
+  X(SD_AUX_FM_TIME, "Aux FM Time", "ms", 1.0f, 40.0f, 7.0f, INTERNAL_LOG) \
+  X(SD_AUX_HOLD, "Aux Hold", "ms", 0.0f, 150.0f, 40.0f, INTERNAL_LINEAR)
 
 PLAITS_DECLARE_INTERNALS(SnareDrum, PLAITS_SNARE_DRUM_INTERNALS)
 

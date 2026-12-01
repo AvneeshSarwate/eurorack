@@ -54,8 +54,10 @@ void ModalEngine::Render(
   fill(&out[0], &out[size], 0.0f);
   fill(&aux[0], &aux[size], 0.0f);
   
-  ONE_POLE(harmonics_lp_, parameters.harmonics, 0.01f);
+  ONE_POLE(harmonics_lp_, parameters.harmonics,
+      PLAITS_INTERNAL(parameters.internal, MD_STRUCTURE_SLEW));
   
+  PLAITS_SET_INTERNAL(voice_, parameters.internal);
   voice_.Render(
       parameters.trigger & TRIGGER_UNPATCHED,
       parameters.trigger & TRIGGER_RISING_EDGE,

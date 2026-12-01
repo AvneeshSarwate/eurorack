@@ -35,7 +35,8 @@
 
 namespace plaits {
 
-const int kNumParticles = 6;
+// The firmware renders 6; the PT_COUNT internal picks how many are used.
+const int kMaxParticles = 16;
 
 class ParticleEngine : public Engine {
  public:
@@ -52,7 +53,7 @@ class ParticleEngine : public Engine {
       bool* already_enveloped);
 
  private:
-  Particle particle_[kNumParticles];
+  Particle particle_[kMaxParticles];
   Diffuser diffuser_;
   stmlib::Svf post_filter_;
   

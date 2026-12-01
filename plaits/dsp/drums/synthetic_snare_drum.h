@@ -40,6 +40,7 @@
 #include "stmlib/dsp/units.h"
 
 #include "plaits/dsp/dsp.h"
+#include "plaits/dsp/engine/internals/snare_drum.h"
 
 namespace plaits {
 
@@ -84,7 +85,10 @@ class SyntheticSnareDrum {
            -decay_xt * 72.0f - fm_amount * 12.0f + snappy * 7.0f);
     const float snare_decay = 1.0f - 1.0f / (0.01f * kSampleRate) * \
         stmlib::SemitonesToRatio(-decay * 60.0f - snappy * 7.0f);
-    const float fm_decay = 1.0f - 1.0f / (0.007f * kSampleRate);
+    const float fm_decay = 1.0f - 1.0f / (
+        PLAITS_INTERNAL(internal_, SD_AUX_FM_TIME) / 1000.0f * kSampleRate);
+    const float fm_depth = PLAITS_INTERNAL(internal_, SD_AUX_FM_DEPTH);
+    const float body_ratio = PLAITS_INTERNAL(internal_, SD_AUX_BODY_RATIO);
     
     snappy = snappy * 1.1f - 0.05f;
     CONSTRAIN(snappy, 0.0f, 1.0f);
@@ -104,7 +108,8 @@ class SyntheticSnareDrum {
       snare_amplitude_ = drum_amplitude_ = 0.3f + 0.7f * accent;
       fm_ = 1.0f;
       phase_[0] = phase_[1] = 0.0f;
-      hold_counter_ = static_cast<int>((0.04f + decay * 0.03f) * kSampleRate);
+      const float hold = PLAITS_INTERNAL(internal_, SD_AUX_HOLD) / 1000.0f;
+      hold_counter_ = static_cast<int>((hold + decay * 0.03f) * kSampleRate);
     }
     
     stmlib::ParameterInterpolator sustain_gain(
@@ -144,9 +149,9 @@ class SyntheticSnareDrum {
       reset_noise += phase_[1] > 0.5f ? -1.0f : 1.0f;
       reset_noise *= reset_noise_amount * 0.025f;
 
-      float f = f0 * (1.0f + fm_amount * (4.0f * fm_));
+      float f = f0 * (1.0f + fm_amount * (fm_depth * fm_));
       phase_[0] += f;
-      phase_[1] += f * 1.47f;
+      phase_[1] += f * body_ratio;
       if (reset_noise_amount > 0.1f) {
         if (phase_[0] >= 1.0f + reset_noise) {
           phase_[0] = 1.0f - phase_[0];
@@ -179,6 +184,8 @@ class SyntheticSnareDrum {
   }
 
  private:
+  PLAITS_INTERNAL_MEMBER
+
   float phase_[2];
   float drum_amplitude_;
   float snare_amplitude_;

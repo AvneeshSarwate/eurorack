@@ -73,6 +73,7 @@ void StringEngine::Render(
   fill(&aux[0], &aux[size], 0.0f);
   
   for (int i = 0; i < kNumStrings; ++i) {
+    PLAITS_SET_INTERNAL(voice_[i], parameters.internal);
     voice_[i].Render(
         parameters.trigger & TRIGGER_UNPATCHED && i == active_string_,
         parameters.trigger & TRIGGER_RISING_EDGE && i == active_string_,

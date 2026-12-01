@@ -33,6 +33,9 @@
 #include "stmlib/dsp/filter.h"
 #include "stmlib/utils/random.h"
 
+#include "plaits/dsp/dsp.h"
+#include "plaits/dsp/engine/internals/particle.h"
+
 namespace plaits {
 
 class Particle {
@@ -59,6 +62,8 @@ class Particle {
     if (sync) {
       u = density;
     }
+    const float max_frequency = \
+        PLAITS_INTERNAL(internal_, PT_PITCH_CEILING) / kSampleRate;
     bool can_radomize_frequency = true;
     while (size--) {
       float s = 0.0f;
@@ -68,7 +73,7 @@ class Particle {
           const float u = 2.0f * stmlib::Random::GetFloat() - 1.0f;
           const float f = std::min(
               stmlib::SemitonesToRatio(spread * u) * frequency,
-              0.25f);
+              max_frequency);
           pre_gain_ = 0.5f / stmlib::Sqrt(q * f * stmlib::Sqrt(density));
           filter_.set_f_q<stmlib::FREQUENCY_DIRTY>(f, q);
           // Keep the cutoff constant for this whole block.
@@ -82,6 +87,8 @@ class Particle {
   }
  
  private:
+  PLAITS_INTERNAL_MEMBER
+
   float pre_gain_;
   stmlib::Svf filter_;
   

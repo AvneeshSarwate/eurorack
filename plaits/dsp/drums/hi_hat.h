@@ -40,6 +40,7 @@
 #include "stmlib/utils/random.h"
 
 #include "plaits/dsp/dsp.h"
+#include "plaits/dsp/engine/internals/hi_hat.h"
 #include "plaits/dsp/oscillator/oscillator.h"
 
 namespace plaits {
@@ -60,10 +61,11 @@ class SquareNoise {
         1.0f, 1.304f, 1.466f, 1.787f, 1.932f, 2.536f
     };
   
+    const float spread = PLAITS_INTERNAL(internal_, HH_CLUSTER_SPREAD);
     uint32_t increment[6];
     uint32_t phase[6];
     for (int i = 0; i < 6; ++i) {
-      float f = f0 * ratios[i];
+      float f = f0 * (1.0f + (ratios[i] - 1.0f) * spread);
       if (f >= 0.499f) f = 0.499f;
       increment[i] = static_cast<uint32_t>(f * 4294967296.0f);
       phase[i] = phase_[i];
@@ -92,6 +94,8 @@ class SquareNoise {
   }
 
  private:
+  PLAITS_INTERNAL_MEMBER
+
   uint32_t phase_[6];
 
   DISALLOW_COPY_AND_ASSIGN(SquareNoise);
@@ -109,13 +113,14 @@ class RingModNoise {
   }
   
   void Render(float f0, float* temp_1, float* temp_2, float* out, size_t size) {
-    const float ratio = f0 / (0.01f + f0);
+    const float ratio = f0 / (PLAITS_INTERNAL(internal_, HH_RING_KNEE) + f0);
+    const float upper = PLAITS_INTERNAL(internal_, HH_RING_UPPER);
     const float f1a = 200.0f / kSampleRate * ratio;
-    const float f1b = 7530.0f / kSampleRate * ratio;
+    const float f1b = 7530.0f / kSampleRate * ratio * upper;
     const float f2a = 510.0f / kSampleRate * ratio;
-    const float f2b = 8075.0f / kSampleRate * ratio;
+    const float f2b = 8075.0f / kSampleRate * ratio * upper;
     const float f3a = 730.0f / kSampleRate * ratio;
-    const float f3b = 10500.0f / kSampleRate * ratio;
+    const float f3b = 10500.0f / kSampleRate * ratio * upper;
     const float f[3][2] = { { f1a, f1b }, { f2a, f2b }, { f3a, f3b } };
     
     std::fill(&out[0], &out[size], 0.0f);
@@ -126,6 +131,8 @@ class RingModNoise {
   }
 
  private:
+  PLAITS_INTERNAL_MEMBER
+
   void RenderPair(
       Oscillator* osc,
       const float* f,
@@ -194,23 +201,29 @@ class HiHat {
       float* out,
       size_t size) {
     const float envelope_decay = 1.0f - 0.003f * stmlib::SemitonesToRatio(
-        -decay * 84.0f);
+        -decay * PLAITS_INTERNAL(internal_, HH_DECAY_SPAN));
     const float cut_decay = 1.0f - 0.0025f * stmlib::SemitonesToRatio(
-        -decay * 36.0f);
+        -decay * PLAITS_INTERNAL(internal_, HH_CHOKE_SPAN));
+    const float choke_level = PLAITS_INTERNAL(internal_, HH_CHOKE_LEVEL);
     
     if (trigger) {
       envelope_ = (1.5f + 0.5f * (1.0f - decay)) * (0.3f + 0.7f * accent);
     }
 
     // Render the metallic noise.
-    metallic_noise_.Render(2.0f * f0, temp_1, temp_2, out, size);
+    PLAITS_SET_INTERNAL(metallic_noise_, internal_);
+    metallic_noise_.Render(
+        PLAITS_INTERNAL(internal_, HH_METAL_PITCH) * f0,
+        temp_1, temp_2, out, size);
 
     // Apply BPF on the metallic noise.
-    float cutoff = 150.0f / kSampleRate * stmlib::SemitonesToRatio(
-        tone * 72.0f);
+    const float tone_span = PLAITS_INTERNAL(internal_, HH_TONE_SPAN);
+    float cutoff = PLAITS_INTERNAL(internal_, HH_TONE_BASE) / kSampleRate * \
+        stmlib::SemitonesToRatio(tone * tone_span);
     CONSTRAIN(cutoff, 0.0f, 16000.0f / kSampleRate);
     noise_coloration_svf_.set_f_q<stmlib::FREQUENCY_ACCURATE>(
-        cutoff, resonance ? 3.0f + 3.0f * tone : 1.0f);
+        cutoff,
+        resonance ? PLAITS_INTERNAL(internal_, HH_BAND_Q) + 3.0f * tone : 1.0f);
     noise_coloration_svf_.Process<stmlib::FILTER_MODE_BAND_PASS>(
         out, out, size);
     
@@ -218,7 +231,8 @@ class HiHat {
     // add a variable amount of clocked noise to the output of the 6 schmitt
     // trigger oscillators.
     noisiness *= noisiness;
-    float noise_f = f0 * (16.0f + 16.0f * (1.0f - noisiness));
+    const float noise_clock = PLAITS_INTERNAL(internal_, HH_NOISE_CLOCK);
+    float noise_f = f0 * (noise_clock + noise_clock * (1.0f - noisiness));
     CONSTRAIN(noise_f, 0.0f, 0.5f);
     
     for (size_t i = 0; i < size; ++i) {
@@ -237,17 +251,21 @@ class HiHat {
         size);
     for (size_t i = 0; i < size; ++i) {
       VCA vca;
-      envelope_ *= envelope_ > 0.5f || !two_stage_envelope
+      envelope_ *= envelope_ > choke_level || !two_stage_envelope
           ? envelope_decay
           : cut_decay;
       out[i] = vca(out[i], sustain ? sustain_gain.Next() : envelope_);
     }
     
-    hpf_.set_f_q<stmlib::FREQUENCY_ACCURATE>(cutoff, 0.5f);
+    hpf_.set_f_q<stmlib::FREQUENCY_ACCURATE>(
+        std::min(cutoff * PLAITS_INTERNAL(internal_, HH_HPF_RATIO), 0.49f),
+        0.5f);
     hpf_.Process<stmlib::FILTER_MODE_HIGH_PASS>(out, out, size);
   }
 
  private:
+  PLAITS_INTERNAL_MEMBER
+
   float envelope_;
   float noise_clock_;
   float noise_sample_;
