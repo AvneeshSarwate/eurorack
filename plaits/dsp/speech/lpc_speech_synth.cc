@@ -64,6 +64,9 @@ void LPCSpeechSynth::Render(
   float f = (base_f0 + d * prosody_amount) * pitch_shift;
   CONSTRAIN(f, 0.0f, 0.5f);
   
+  const float drive = PLAITS_INTERNAL(internal_, SP_LPC_DRIVE);
+  const float clip = PLAITS_INTERNAL(internal_, SP_LPC_CLIP);
+
   float next_sample = next_sample_;
   while (size--) {
     phase_ += f;
@@ -97,7 +100,7 @@ void LPCSpeechSynth::Render(
       excitation_pulse_sample_index_ += 32;
     }
     e[10] += this_sample;
-    e[10] *= 1.5f;
+    e[10] *= drive;
   
     e[9] = e[10] - k_[9] * s_[9];
     e[8] = e[9] - k_[8] * s_[8];
@@ -110,7 +113,7 @@ void LPCSpeechSynth::Render(
     e[1] = e[2] - k_[1] * s_[1];
     e[0] = e[1] - k_[0] * s_[0];
   
-    CONSTRAIN(e[0], -2.0f, 2.0f);
+    CONSTRAIN(e[0], -clip, clip);
 
     s_[9] = s_[8] + k_[8] * e[8];
     s_[8] = s_[7] + k_[7] * e[7];

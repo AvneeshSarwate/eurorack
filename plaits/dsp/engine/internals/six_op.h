@@ -31,7 +31,20 @@
 
 namespace plaits {
 
-#define PLAITS_SIX_OP_INTERNALS(X)
+// fm/voice.h, fm/dx_units.h; drive in engine2/six_op_engine.cc.
+#define PLAITS_SIX_OP_INTERNALS(X) \
+  X(SO_ENV_SPEED, "Envelope Speed", "x", 0.25f, 4.0f, 1.0f, INTERNAL_LOG) \
+  X(SO_RATIO_STRETCH, "Ratio Stretch", "x", 0.8f, 1.2f, 1.0f, \
+    INTERNAL_LINEAR) \
+  X(SO_FEEDBACK, "Feedback Offset", "", -7.0f, 2.0f, 0.0f, INTERNAL_LINEAR) \
+  X(SO_BRIGHTNESS_DEPTH, "Brightness Depth", "", 0.0f, 96.0f, 32.0f, \
+    INTERNAL_LINEAR) \
+  X(SO_DETUNE, "Detune Spread", "st", 0.0f, 0.15f, 0.015f, INTERNAL_LINEAR) \
+  X(SO_DRIVE, "Drive", "x", 0.1f, 1.0f, 0.25f, INTERNAL_LOG) \
+  X(SO_SCRUB_SPAN, "Scrub Span", "s", 0.25f, 8.0f, 1.5f, INTERNAL_LOG) \
+  X(SO_VELOCITY_DEPTH, "Velocity Depth", "", 0.0f, 48.0f, 16.0f, \
+    INTERNAL_LINEAR) \
+  X(SO_ENV_RANGE, "Env Time Range", "oct", 0.0f, 12.0f, 8.0f, INTERNAL_LINEAR)
 
 PLAITS_DECLARE_INTERNALS(SixOp, PLAITS_SIX_OP_INTERNALS)
 

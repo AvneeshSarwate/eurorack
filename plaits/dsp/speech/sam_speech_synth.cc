@@ -95,7 +95,8 @@ void SAMSpeechSynth::InterpolatePhonemeData(
   const Phoneme& p_1 = phonemes_[phoneme_integral];
   const Phoneme& p_2 = phonemes_[phoneme_integral + 1];
 
-  formant_shift = 1.0f + formant_shift * 2.5f;
+  formant_shift = 1.0f + formant_shift * \
+      PLAITS_INTERNAL(internal_, SP_SAM_SHIFT_RANGE);
   for (int i = 0; i < kSAMNumFormants; ++i) {
     float f_1 = p_1.formant[i].frequency;
     float f_2 = p_2.formant[i].frequency;
@@ -141,6 +142,7 @@ void SAMSpeechSynth::Render(
       formant_frequency,
       formant_amplitude);
 
+  const float buzz_cutoff = PLAITS_INTERNAL(internal_, SP_SAM_BUZZ);
   ParameterInterpolator fm(&frequency_, frequency, size);
   float pulse_next_sample = pulse_next_sample_;
   
@@ -169,7 +171,7 @@ void SAMSpeechSynth::Render(
     pulse_next_sample += phase_;
     
     float d = pulse_this_sample - 0.5f - pulse_lp_;
-    pulse_lp_ += min(16.0f * frequency, 1.0f) * d;
+    pulse_lp_ += min(buzz_cutoff * frequency, 1.0f) * d;
     *excitation++ = d;
   
     float s = 0;

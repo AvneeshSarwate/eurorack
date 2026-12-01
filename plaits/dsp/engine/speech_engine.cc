@@ -63,6 +63,10 @@ void SpeechEngine::Render(
     size_t size,
     bool* already_enveloped) {
   const float f0 = NoteToFrequency(parameters.note);
+
+  PLAITS_SET_INTERNAL(naive_speech_synth_, parameters.internal);
+  PLAITS_SET_INTERNAL(sam_speech_synth_, parameters.internal);
+  PLAITS_SET_INTERNAL(lpc_speech_synth_controller_, parameters.internal);
   
   const float group = parameters.harmonics * 6.0f;
   

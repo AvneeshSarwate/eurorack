@@ -30,6 +30,8 @@
 
 #include <algorithm>
 
+#include "plaits/dsp/engine/internals/additive.h"
+
 #include "stmlib/dsp/cosine_oscillator.h"
 #include "plaits/dsp/oscillator/sine_oscillator.h"
 
@@ -56,6 +58,9 @@ void AdditiveEngine::UpdateAmplitudes(
     float centroid,
     float slope,
     float bumps,
+    float bump_phase,
+    int contrast,
+    float smoothing,
     float* amplitudes,
     const int* harmonic_indices,
     size_t num_harmonics) {
@@ -71,12 +76,13 @@ void AdditiveEngine::UpdateAmplitudes(
     gain += fabsf(gain);
     gain *= gain;
 
-    float b = 0.25f + order * bumps;
+    float b = bump_phase + order * bumps;
     float bump_factor = 1.0f + Sine(b);
 
     gain *= bump_factor;
-    gain *= gain;
-    gain *= gain;
+    for (int k = 0; k < contrast; ++k) {
+      gain *= gain;
+    }
     
     int j = harmonic_indices[i];
     
@@ -88,7 +94,7 @@ void AdditiveEngine::UpdateAmplitudes(
     // normalized spectrum, and both of them cause more annoyances than this
     // "incorrect" solution.
     
-    ONE_POLE(amplitudes[j], gain, 0.001f);
+    ONE_POLE(amplitudes[j], gain, smoothing);
     sum += amplitudes[j];
   }
 
@@ -122,18 +128,36 @@ void AdditiveEngine::Render(
     bool* already_enveloped) {
   const float f0 = NoteToFrequency(parameters.note);
 
+  const float min_slope = PLAITS_INTERNAL(parameters.internal, AD_MIN_SLOPE);
+  const float slope_range =
+      PLAITS_INTERNAL(parameters.internal, AD_MAX_SLOPE) - min_slope;
+  const float bump_phase = PLAITS_INTERNAL(parameters.internal, AD_BUMP_PHASE);
+  const int contrast = static_cast<int>(
+      PLAITS_INTERNAL(parameters.internal, AD_CONTRAST) + 0.5f);
+  const float smoothing = PLAITS_INTERNAL(parameters.internal, AD_SMOOTHING);
+  const int num_partials = static_cast<int>(
+      PLAITS_INTERNAL(parameters.internal, AD_PARTIALS) + 0.5f);
+
   const float centroid = parameters.timbre;
   const float raw_bumps = parameters.harmonics;
-  const float raw_slope = (1.0f - 0.6f * raw_bumps) * parameters.morph;
-  const float slope = 0.01f + 1.99f * raw_slope * raw_slope * raw_slope;
-  const float bumps = 16.0f * raw_bumps * raw_bumps;
+  const float raw_slope = (1.0f -
+      PLAITS_INTERNAL(parameters.internal, AD_BUMP_NARROWING) * raw_bumps) *
+      parameters.morph;
+  const float slope = min_slope + slope_range *
+      raw_slope * raw_slope * raw_slope;
+  const float bumps = PLAITS_INTERNAL(parameters.internal, AD_BUMP_DENSITY) *
+      raw_bumps * raw_bumps;
   UpdateAmplitudes(
       centroid,
       slope,
       bumps,
+      bump_phase,
+      contrast,
+      smoothing,
       &amplitudes_[0],
       integer_harmonics,
-      24);
+      num_partials);
+  fill(&amplitudes_[num_partials], &amplitudes_[24], 0.0f);
   harmonic_oscillator_[0].Render<1>(f0, &amplitudes_[0], out, size);
   harmonic_oscillator_[1].Render<13>(f0, &amplitudes_[12], out, size);
 
@@ -141,6 +165,9 @@ void AdditiveEngine::Render(
       centroid,
       slope,
       bumps,
+      bump_phase,
+      contrast,
+      smoothing,
       &amplitudes_[24],
       organ_harmonics,
       8);

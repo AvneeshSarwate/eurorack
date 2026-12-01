@@ -60,7 +60,7 @@ typedef void (*RenderFn)(
     const float* f,
     const float* a,
     float* fb_state,
-    int fb_amount,
+    float fb_scale,
     const float* modulation,
     float* out,
     size_t size);
@@ -71,7 +71,7 @@ void RenderOperators(
     const float* f,
     const float* a,
     float* fb_state,
-    int fb_amount,
+    float fb_scale,
     const float* modulation,
     float* out,
     size_t size) {
@@ -95,8 +95,6 @@ void RenderOperators(
     amplitude_increment[i] = (std::min(a[i], 4.0f) - amplitude[i]) * scale;
   }
   
-  const float fb_scale = fb_amount ? float(1 << fb_amount) / 512.0f : 0.0f;
-
   while (size--) {
     float pm = 0.0f;
     if (modulation_source >= Operator::MODULATION_SOURCE_FEEDBACK) {

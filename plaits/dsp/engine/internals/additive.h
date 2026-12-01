@@ -31,7 +31,17 @@
 
 namespace plaits {
 
-#define PLAITS_ADDITIVE_INTERNALS(X)
+// All in engine/additive_engine.cc.
+#define PLAITS_ADDITIVE_INTERNALS(X) \
+  X(AD_BUMP_DENSITY, "Bump Density", "", 0.0f, 48.0f, 16.0f, INTERNAL_LINEAR) \
+  X(AD_MAX_SLOPE, "Max Slope", "", 0.25f, 8.0f, 2.0f, INTERNAL_LOG) \
+  X(AD_BUMP_PHASE, "Bump Phase", "", 0.0f, 1.0f, 0.25f, INTERNAL_LINEAR) \
+  X(AD_PARTIALS, "Partials", "", 4.0f, 24.0f, 24.0f, INTERNAL_STEPPED) \
+  X(AD_MIN_SLOPE, "Min Slope", "", 0.001f, 0.1f, 0.01f, INTERNAL_LOG) \
+  X(AD_BUMP_NARROWING, "Bump Narrowing", "", 0.0f, 1.0f, 0.6f, \
+    INTERNAL_LINEAR) \
+  X(AD_CONTRAST, "Peak Contrast", "", 0.0f, 4.0f, 2.0f, INTERNAL_STEPPED) \
+  X(AD_SMOOTHING, "Spectral Rate", "", 0.0002f, 1.0f, 0.001f, INTERNAL_LOG)
 
 PLAITS_DECLARE_INTERNALS(Additive, PLAITS_ADDITIVE_INTERNALS)
 

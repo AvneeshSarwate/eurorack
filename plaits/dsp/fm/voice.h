@@ -35,6 +35,7 @@
 #include "plaits/dsp/fm/dx_units.h"
 #include "plaits/dsp/fm/envelope.h"
 #include "plaits/dsp/fm/patch.h"
+#include "plaits/dsp/engine/internals/six_op.h"
 
 // When enabled, the amplitude modulation LFO linearly modulates the amplitude
 // of an operator. Otherwise, a more complex formula involving an exponential
@@ -116,14 +117,29 @@ class Voice {
       // scaling should not exceed this number - otherwise it would be
       // equivalent to have an operator with a level above 99.
       level_headroom_[i] = float(127 - level);
-
-      // Pre-compute frequency ratios. Encode the base frequency
-      // (1Hz or the root note) as the sign of the ratio.
-      float sign = op.mode == 0 ? 1.0f : -1.0f;
-      ratios_[i] = sign * FrequencyRatio(op);
     }
+    UpdateRatios(
+        PLAITS_INTERNAL(internal_, SO_RATIO_STRETCH),
+        PLAITS_INTERNAL(internal_, SO_DETUNE));
     dirty_ = false;
     return true;
+  }
+
+  // Pre-compute frequency ratios. Encode the base frequency (1Hz or the root
+  // note) as the sign of the ratio. stretch is applied as an exponent to the
+  // ratios of operators in ratio mode.
+  inline void UpdateRatios(float stretch, float detune_step) {
+    for (int i = 0; i < num_operators; ++i) {
+      const Patch::Operator& op = patch_->op[i];
+      float ratio = FrequencyRatio(op, detune_step);
+      if (op.mode == 0 && stretch != 1.0f) {
+        ratio = powf(ratio, stretch);
+      }
+      float sign = op.mode == 0 ? 1.0f : -1.0f;
+      ratios_[i] = sign * ratio;
+    }
+    ratio_stretch_ = stretch;
+    detune_step_ = detune_step;
   }
   
   inline float op_level(int i) const {
@@ -161,12 +177,21 @@ class Voice {
       return;
     }
     
-    const float envelope_rate = float(size);
+    const float ratio_stretch = PLAITS_INTERNAL(internal_, SO_RATIO_STRETCH);
+    const float detune_step = PLAITS_INTERNAL(internal_, SO_DETUNE);
+    if (ratio_stretch != ratio_stretch_ || detune_step != detune_step_) {
+      UpdateRatios(ratio_stretch, detune_step);
+    }
+
+    const float envelope_rate = float(size) * \
+        PLAITS_INTERNAL(internal_, SO_ENV_SPEED);
     const float ad_scale = Pow2Fast<1>(
-        (0.5f - parameters.envelope_control) * 8.0f);
+        (0.5f - parameters.envelope_control) * \
+        PLAITS_INTERNAL(internal_, SO_ENV_RANGE));
     const float r_scale = Pow2Fast<1>(
         -fabsf(parameters.envelope_control - 0.3f) * 8.0f);
-    const float gate_duration = 1.5f * sample_rate_;
+    const float gate_duration = PLAITS_INTERNAL(internal_, SO_SCRUB_SPAN) * \
+        sample_rate_;
     const float envelope_sample = gate_duration * parameters.envelope_control;
     
     // Apply LFO and pitch envelope modulations.
@@ -186,7 +211,8 @@ class Voice {
     const bool note_on = parameters.gate && !gate_;
     gate_ = parameters.gate;
     if (note_on || parameters.sustain) {
-      normalized_velocity_ = NormalizeVelocity(parameters.velocity);
+      normalized_velocity_ = NormalizeVelocity(parameters.velocity) * (
+          PLAITS_INTERNAL(internal_, SO_VELOCITY_DEPTH) * 0.0625f);
       note_ = parameters.note;
     }
     
@@ -196,6 +222,9 @@ class Voice {
         operator_[i].phase = 0;
       }
     }
+
+    const float brightness_depth = PLAITS_INTERNAL(
+        internal_, SO_BRIGHTNESS_DEPTH);
 
     // Compute frequencies and amplitudes.
     float f[num_operators];
@@ -217,7 +246,7 @@ class Voice {
       const float velocity_scaling = normalized_velocity_ * \
           float(op.velocity_sensitivity);
       const float brightness = algorithms_->is_modulator(patch_->algorithm, i)
-          ? (parameters.brightness - 0.5f) * 32.0f
+          ? (parameters.brightness - 0.5f) * brightness_depth
           : 0.0f;
       
       level += 0.125f * std::min(
@@ -237,6 +266,14 @@ class Voice {
 #endif  // FAST_LINEAR_AMPLITUDE_MODULATION
     }
     
+    // Feedback: 2^fb / 512 for fb >= 1 (fb is 0-7 in a patch), 0 for fb = 0,
+    // and a linear fade in between for non-integer offsets.
+    const float fb = float(patch_->feedback) + \
+        PLAITS_INTERNAL(internal_, SO_FEEDBACK);
+    const float fb_scale = fb >= 1.0f
+        ? exp2f(fb) / 512.0f
+        : std::max(fb, 0.0f) * (2.0f / 512.0f);
+
     for (int i = 0; i < num_operators; ) {
       const typename Algorithms<num_operators>::RenderCall& call = \
           algorithms_->render_call(patch_->algorithm, i);
@@ -245,7 +282,7 @@ class Voice {
           &f[i],
           &a[i],
           feedback_state_,
-          patch_->feedback,
+          fb_scale,
           buffers[call.input_index],
           buffers[call.output_index],
           size);
@@ -254,6 +291,8 @@ class Voice {
   }
   
  private:
+  PLAITS_INTERNAL_MEMBER
+
   const Algorithms<num_operators>* algorithms_;
   float sample_rate_;
   float one_hz_;
@@ -271,6 +310,8 @@ class Voice {
   float ratios_[num_operators];
   float level_headroom_[num_operators];
   float level_[num_operators];
+  float ratio_stretch_;
+  float detune_step_;
   
   float feedback_state_[2];
   

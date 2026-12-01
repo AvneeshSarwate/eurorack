@@ -32,6 +32,7 @@
 #include "stmlib/dsp/dsp.h"
 
 #include "plaits/dsp/dsp.h"
+#include "plaits/dsp/engine/internals/speech.h"
 
 namespace plaits {
 
@@ -82,6 +83,8 @@ class LPCSpeechSynth {
   }
 
  private:
+  PLAITS_INTERNAL_MEMBER
+
   void PlayFrame(const Frame& f1, const Frame& f2, float blend);
   
   template <int scale, typename X>
