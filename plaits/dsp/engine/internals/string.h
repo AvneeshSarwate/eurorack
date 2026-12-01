@@ -31,7 +31,21 @@
 
 namespace plaits {
 
-#define PLAITS_STRING_INTERNALS(X)
+// physical_modelling/string_voice.cc (exciter) and physical_modelling/string.cc
+// (damping filter, dispersion, curved bridge).
+#define PLAITS_STRING_INTERNALS(X) \
+  X(ST_DECAY_SPAN, "Decay Span", "st", 24.0f, 96.0f, 60.0f, INTERNAL_LINEAR) \
+  X(ST_BRIGHTNESS_SPAN, "Brightness Span", "st", 0.0f, 48.0f, 24.0f, INTERNAL_LINEAR) \
+  X(ST_STIFFNESS, "Stiffness", "", -0.95f, 0.95f, -0.618f, INTERNAL_LINEAR) \
+  X(ST_BURST_LENGTH, "Burst Length", "cyc", 0.1f, 4.0f, 1.0f, INTERNAL_LOG) \
+  X(ST_EXCITER_RATIO, "Exciter Ratio", "x", 1.0f, 16.0f, 4.0f, INTERNAL_LOG) \
+  X(ST_EXCITER_RANGE, "Exciter Range", "st", 24.0f, 96.0f, 72.0f, INTERNAL_LINEAR) \
+  X(ST_DAMPING_FLOOR, "Damping Floor", "st", 0.0f, 24.0f, 12.0f, INTERNAL_LINEAR) \
+  X(ST_STRETCH, "Stretch", "", 0.02f, 0.25f, 0.225f, INTERNAL_LINEAR) \
+  X(ST_JITTER_DEPTH, "Jitter Depth", "", 0.0f, 0.3f, 0.1f, INTERNAL_LINEAR) \
+  X(ST_BUZZ_DEPTH, "Buzz Depth", "", 0.0f, 0.1f, 0.01f, INTERNAL_LINEAR) \
+  X(ST_ACCENT_TONE, "Accent Tone", "", 0.0f, 1.0f, 0.25f, INTERNAL_LINEAR) \
+  X(ST_BOW_LEVEL, "Bow Level", "", 1.0f, 16.0f, 8.0f, INTERNAL_LOG)
 
 PLAITS_DECLARE_INTERNALS(String, PLAITS_STRING_INTERNALS)
 

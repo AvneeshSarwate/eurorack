@@ -52,6 +52,8 @@ void SnareDrumEngine::Render(
     bool* already_enveloped) {
   const float f0 = NoteToFrequency(parameters.note);
   
+  PLAITS_SET_INTERNAL(analog_snare_drum_, parameters.internal);
+  PLAITS_SET_INTERNAL(synthetic_snare_drum_, parameters.internal);
   analog_snare_drum_.Render(
       parameters.trigger & TRIGGER_UNPATCHED,
       parameters.trigger & TRIGGER_RISING_EDGE,

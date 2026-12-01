@@ -36,6 +36,7 @@
 #include "stmlib/dsp/filter.h"
 #include "stmlib/utils/buffer_allocator.h"
 
+#include "plaits/dsp/engine/internals/string.h"
 #include "plaits/dsp/physical_modelling/delay_line.h"
 
 namespace plaits {
@@ -64,6 +65,8 @@ class String {
       size_t size);
 
  private:
+  PLAITS_INTERNAL_MEMBER
+
   template<StringNonLinearity non_linearity>
   void ProcessInternal(
       float f0,

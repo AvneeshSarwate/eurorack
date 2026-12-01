@@ -38,6 +38,7 @@
 #include "stmlib/utils/random.h"
 
 #include "plaits/dsp/dsp.h"
+#include "plaits/dsp/engine/internals/snare_drum.h"
 #include "plaits/dsp/oscillator/sine_oscillator.h"
 
 namespace plaits {
@@ -75,11 +76,14 @@ class AnalogSnareDrum {
       float* out,
       size_t size) {
     const float decay_xt = decay * (1.0f + decay * (decay - 1.0f));
-    const int kTriggerPulseDuration = 1.0e-3f * kSampleRate;
+    const int kTriggerPulseDuration =
+        PLAITS_INTERNAL(internal_, SD_CLICK_WIDTH) * 1.0e-3f * kSampleRate;
     const float kPulseDecayTime = 0.1e-3f * kSampleRate;
-    const float q = 2000.0f * stmlib::SemitonesToRatio(decay_xt * 84.0f);
+    const float q = PLAITS_INTERNAL(internal_, SD_SHELL_Q) * \
+        stmlib::SemitonesToRatio(decay_xt * 84.0f);
     const float noise_envelope_decay = 1.0f - 0.0017f * \
-        stmlib::SemitonesToRatio(-decay * (50.0f + snappy * 10.0f));
+        stmlib::SemitonesToRatio(-decay * (
+            PLAITS_INTERNAL(internal_, SD_WIRE_DECAY_SPAN) + snappy * 10.0f));
     const float exciter_leak = snappy * (2.0f - snappy) * 0.1f;
     
     snappy = snappy * 1.1f - 0.05f;
@@ -87,7 +91,8 @@ class AnalogSnareDrum {
     
     if (trigger) {
       pulse_remaining_samples_ = kTriggerPulseDuration;
-      pulse_height_ = 3.0f + 7.0f * accent;
+      pulse_height_ = PLAITS_INTERNAL(internal_, SD_CLICK_LEVEL) + \
+          7.0f * accent;
       noise_envelope_ = 2.0f;
     }
     
@@ -101,11 +106,14 @@ class AnalogSnareDrum {
     float f[kNumModes];
     float gain[kNumModes];
     
+    const float stretch = PLAITS_INTERNAL(internal_, SD_SHELL_STRETCH);
+    const float overtone_decay = PLAITS_INTERNAL(internal_, SD_OVERTONE_DECAY);
     for (int i = 0; i < kNumModes; ++i) {
-      f[i] = std::min(f0 * kModeFrequencies[i], 0.499f);
+      const float ratio = 1.0f + (kModeFrequencies[i] - 1.0f) * stretch;
+      f[i] = std::min(f0 * ratio, 0.499f);
       resonator_[i].set_f_q<stmlib::FREQUENCY_FAST>(
           f[i],
-          1.0f + f[i] * (i == 0 ? q : q * 0.25f));
+          1.0f + f[i] * (i == 0 ? q : q * overtone_decay));
     }
     
     if (tone < 0.666667f) {
@@ -125,7 +133,7 @@ class AnalogSnareDrum {
       }
     }
 
-    float f_noise = f0 * 16.0f;
+    float f_noise = f0 * PLAITS_INTERNAL(internal_, SD_WIRE_TONE);
     CONSTRAIN(f_noise, 0.0f, 0.499f);
     noise_filter_.set_f_q<stmlib::FREQUENCY_FAST>(
         f_noise, 1.0f + f_noise * 1.5f);
@@ -136,6 +144,7 @@ class AnalogSnareDrum {
         accent * decay,
         size);
     
+    const float shell_drive = PLAITS_INTERNAL(internal_, SD_SHELL_DRIVE);
     while (size--) {
       // Q45 / Q46
       float pulse = 0.0f;
@@ -163,7 +172,7 @@ class AnalogSnareDrum {
             : resonator_[i].Process<stmlib::FILTER_MODE_BAND_PASS>(
                   excitation) + excitation * exciter_leak);
       }
-      shell = stmlib::SoftClip(shell);
+      shell = stmlib::SoftClip(shell * shell_drive);
       
       // C56 / R194 / Q48 / C54 / R188 / D54
       float noise = 2.0f * stmlib::Random::GetFloat() - 1.0f;
@@ -180,6 +189,8 @@ class AnalogSnareDrum {
   }
 
  private:
+  PLAITS_INTERNAL_MEMBER
+
   int pulse_remaining_samples_;
   float pulse_;
   float pulse_height_;

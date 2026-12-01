@@ -33,6 +33,7 @@
 #ifndef PLAITS_DSP_PHYSICAL_MODELLING_MODAL_VOICE_H_
 #define PLAITS_DSP_PHYSICAL_MODELLING_MODAL_VOICE_H_
 
+#include "plaits/dsp/engine/internals/modal.h"
 #include "plaits/dsp/physical_modelling/resonator.h"
 
 namespace plaits {
@@ -57,6 +58,8 @@ class ModalVoice {
       size_t size);
   
  private:
+  PLAITS_INTERNAL_MEMBER
+
   ResonatorSvf<1> excitation_filter_;
   Resonator resonator_;
   

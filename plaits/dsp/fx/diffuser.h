@@ -31,6 +31,7 @@
 
 #include "stmlib/stmlib.h"
 
+#include "plaits/dsp/engine/internals/particle.h"
 #include "plaits/dsp/fx/fx_engine.h"
 
 namespace plaits {
@@ -66,8 +67,8 @@ class Diffuser {
     E::DelayLine<Memory, 5> dapb;
     E::DelayLine<Memory, 6> del;
     E::Context c;
-    const float kap = 0.625f;
-    const float klp = 0.75f;
+    const float kap = PLAITS_INTERNAL(internal_, PT_REVERB_DIFFUSION);
+    const float klp = PLAITS_INTERNAL(internal_, PT_REVERB_BRIGHTNESS);
     float lp = lp_decay_;
     while (size--) {
       float wet;
@@ -96,6 +97,8 @@ class Diffuser {
   }
   
  private:
+  PLAITS_INTERNAL_MEMBER
+
   typedef FxEngine<8192, FORMAT_12_BIT> E;
   E engine_;
   float lp_decay_;

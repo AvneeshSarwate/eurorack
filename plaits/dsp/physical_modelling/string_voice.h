@@ -32,6 +32,7 @@
 #include "stmlib/dsp/filter.h"
 #include "stmlib/utils/buffer_allocator.h"
 
+#include "plaits/dsp/engine/internals/string.h"
 #include "plaits/dsp/physical_modelling/string.h"
 
 namespace plaits {
@@ -57,6 +58,8 @@ class StringVoice {
       size_t size);
   
  private:
+  PLAITS_INTERNAL_MEMBER
+
   stmlib::Svf excitation_filter_;
   String string_;
   size_t remaining_noise_samples_;

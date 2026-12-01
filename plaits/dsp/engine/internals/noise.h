@@ -31,7 +31,17 @@
 
 namespace plaits {
 
-#define PLAITS_NOISE_INTERNALS(X)
+// All in engine/noise_engine.cc. Clock Floor is the free-running low end of
+// TIMBRE's clock range; with TRIG patched it extends 24 semitones lower.
+#define PLAITS_NOISE_INTERNALS(X) \
+  X(NZ_CLOCK_FLOOR, "Clock Floor", "st", -48.0f, 48.0f, 0.0f, INTERNAL_LINEAR) \
+  X(NZ_BAND_SPREAD, "Band Spread", "st", 0.0f, 48.0f, 24.0f, INTERNAL_LINEAR) \
+  X(NZ_Q_SPAN, "Resonance Span", "st", 60.0f, 128.0f, 120.0f, INTERNAL_LINEAR) \
+  X(NZ_MODE_SHIFT, "Filter Mode Shift", "", -1.0f, 1.0f, 0.0f, INTERNAL_LINEAR) \
+  X(NZ_BAND_BALANCE, "Band Balance", "", -1.0f, 1.0f, 0.0f, INTERNAL_LINEAR) \
+  X(NZ_CLOCK_CEILING, "Clock Ceiling", "st", 96.0f, 136.0f, 128.0f, INTERNAL_LINEAR) \
+  X(NZ_Q_FLOOR, "Q Floor", "", 0.2f, 2.0f, 0.5f, INTERNAL_LOG) \
+  X(NZ_CLOCK_2_TRACK, "Clock 2 Tracking", "", 0.0f, 1.0f, 1.0f, INTERNAL_LINEAR)
 
 PLAITS_DECLARE_INTERNALS(Noise, PLAITS_NOISE_INTERNALS)
 

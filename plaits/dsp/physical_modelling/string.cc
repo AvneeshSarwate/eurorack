@@ -102,7 +102,9 @@ void String::ProcessInternal(
   }
 
   float damping_cutoff = min(
-      12.0f + damping * damping * 60.0f + brightness * 24.0f,
+      PLAITS_INTERNAL(internal_, ST_DAMPING_FLOOR) + \
+          damping * damping * PLAITS_INTERNAL(internal_, ST_DECAY_SPAN) + \
+          brightness * PLAITS_INTERNAL(internal_, ST_BRIGHTNESS_SPAN),
       84.0f);
   float damping_f = min(f0 * SemitonesToRatio(damping_cutoff), 0.499f);
   
@@ -122,20 +124,24 @@ void String::ProcessInternal(
   ParameterInterpolator delay_modulation(
       &delay_, delay * damping_compensation, size);
   
-  float stretch_point = non_linearity_amount * (2.0f - non_linearity_amount) * 0.225f;
+  float stretch_point = non_linearity_amount * (2.0f - non_linearity_amount) * \
+      PLAITS_INTERNAL(internal_, ST_STRETCH);
   float stretch_correction = (160.0f / kSampleRate) * delay;
   CONSTRAIN(stretch_correction, 1.0f, 2.1f);
   
   float noise_amount_sqrt = non_linearity_amount > 0.75f
       ? 4.0f * (non_linearity_amount - 0.75f)
       : 0.0f;
-  float noise_amount = noise_amount_sqrt * noise_amount_sqrt * 0.1f;
+  float noise_amount = noise_amount_sqrt * noise_amount_sqrt * \
+      PLAITS_INTERNAL(internal_, ST_JITTER_DEPTH);
   float noise_filter = 0.06f + 0.94f * brightness * brightness;
   
   float bridge_curving_sqrt = non_linearity_amount;
-  float bridge_curving = bridge_curving_sqrt * bridge_curving_sqrt * 0.01f;
+  float bridge_curving = bridge_curving_sqrt * bridge_curving_sqrt * \
+      PLAITS_INTERNAL(internal_, ST_BUZZ_DEPTH);
   
-  float ap_gain = -0.618f * non_linearity_amount / (0.15f + fabsf(non_linearity_amount));
+  float ap_gain = PLAITS_INTERNAL(internal_, ST_STIFFNESS) * \
+      non_linearity_amount / (0.15f + fabsf(non_linearity_amount));
   
   while (size--) {
     src_phase_ += src_ratio;
@@ -150,7 +156,8 @@ void String::ProcessInternal(
         ONE_POLE(dispersion_noise_, noise, noise_filter)
         delay *= 1.0f + dispersion_noise_ * noise_amount;
       } else {
-        delay *= 1.0f - curved_bridge_ * bridge_curving;
+        // Floor keeps the delay positive at large buzz depths.
+        delay *= std::max(1.0f - curved_bridge_ * bridge_curving, 0.1f);
       }
       
       if (non_linearity == STRING_NON_LINEARITY_DISPERSION) {

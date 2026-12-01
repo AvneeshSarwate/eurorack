@@ -64,25 +64,29 @@ void StringVoice::Render(
     size_t size) {
   const float density = brightness * brightness;
 
-  brightness += 0.25f * accent * (1.0f - brightness);
-  damping += 0.25f * accent * (1.0f - damping);
+  const float accent_tone = PLAITS_INTERNAL(internal_, ST_ACCENT_TONE);
+  brightness += accent_tone * accent * (1.0f - brightness);
+  damping += accent_tone * accent * (1.0f - damping);
   
   // Synthesize excitation signal.
   if (trigger || sustain) {
-    const float range = 72.0f;
-    const float f = 4.0f * f0;
+    const float range = PLAITS_INTERNAL(internal_, ST_EXCITER_RANGE);
+    const float f = PLAITS_INTERNAL(internal_, ST_EXCITER_RATIO) * f0;
     const float cutoff = min(
         f * SemitonesToRatio((brightness * (2.0f - brightness) - 0.5f) * range),
         0.499f);
     const float q = sustain ? 1.0f : 0.5f;
-    remaining_noise_samples_ = static_cast<size_t>(1.0f / f0);
+    remaining_noise_samples_ = static_cast<size_t>(
+        PLAITS_INTERNAL(internal_, ST_BURST_LENGTH) / f0);
     excitation_filter_.set_f_q<FREQUENCY_DIRTY>(cutoff, q);
   }
 
   if (sustain) {
     const float dust_f = 0.00005f + 0.99995f * density * density;
+    const float bow_level = PLAITS_INTERNAL(internal_, ST_BOW_LEVEL);
+    const float bow_slope = bow_level - 2.0f;
     for (size_t i = 0; i < size; ++i) {
-      temp[i] = Dust(dust_f) * (8.0f - dust_f * 6.0f) * accent;
+      temp[i] = Dust(dust_f) * (bow_level - dust_f * bow_slope) * accent;
     }
   } else if (remaining_noise_samples_) {
     size_t noise_samples = min(remaining_noise_samples_, size);
@@ -107,6 +111,7 @@ void StringVoice::Render(
   float non_linearity = structure < 0.24f
       ? (structure - 0.24f) * 4.166f
       : (structure > 0.26f ? (structure - 0.26f) * 1.35135f : 0.0f);
+  PLAITS_SET_INTERNAL(string_, internal_);
   string_.Process(f0, non_linearity, brightness, damping, temp, out, size);
 }
 

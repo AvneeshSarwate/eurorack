@@ -51,6 +51,8 @@ void HiHatEngine::Render(
     bool* already_enveloped) {
   const float f0 = NoteToFrequency(parameters.note);
   
+  PLAITS_SET_INTERNAL(hi_hat_1_, parameters.internal);
+  PLAITS_SET_INTERNAL(hi_hat_2_, parameters.internal);
   hi_hat_1_.Render(
       parameters.trigger & TRIGGER_UNPATCHED,
       parameters.trigger & TRIGGER_RISING_EDGE,

@@ -46,7 +46,7 @@ using namespace stmlib;
 
 void ModalVoice::Init() {
   excitation_filter_.Init();
-  resonator_.Init(0.015f, kMaxNumModes);
+  resonator_.Init(MD_POSITION_DEFAULT, kMaxNumModes);
 }
 
 void ModalVoice::Render(
@@ -66,24 +66,30 @@ void ModalVoice::Render(
   brightness += 0.25f * accent * (1.0f - brightness);
   damping += 0.25f * accent * (1.0f - damping);
   
-  const float range = sustain ? 36.0f : 60.0f;
+  const float range = sustain
+      ? 36.0f
+      : PLAITS_INTERNAL(internal_, MD_MALLET_RANGE);
   const float f = sustain ? 4.0f * f0 : 2.0f * f0;
   const float cutoff = min(
       f * SemitonesToRatio((brightness * (2.0f - brightness) - 0.5f) * range),
       0.499f);
-  const float q = sustain ? 0.7f : 1.5f;
+  const float q = sustain ? 0.7f : PLAITS_INTERNAL(internal_, MD_MALLET_Q);
   
   // Synthesize excitation signal.
   if (sustain) {
     const float dust_f = 0.00005f + 0.99995f * density * density;
+    const float bow_level = PLAITS_INTERNAL(internal_, MD_BOW_LEVEL);
+    const float bow_slope = bow_level - 1.0f;
     for (size_t i = 0; i < size; ++i) {
-      temp[i] = Dust(dust_f) * (4.0f - dust_f * 3.0f) * accent;
+      temp[i] = Dust(dust_f) * (bow_level - dust_f * bow_slope) * accent;
     }
   } else {
     fill(&temp[0], &temp[size], 0.0f);
     if (trigger) {
       const float attenuation = 1.0f - damping * 0.5f;
-      const float amplitude = (0.12f + 0.08f * accent) * attenuation;
+      const float amplitude = (
+          PLAITS_INTERNAL(internal_, MD_STRIKE_LEVEL) + 0.08f * accent) * \
+          attenuation;
       temp[0] = amplitude * SemitonesToRatio(cutoff * cutoff * 24.0f) / cutoff;
     }
   }
@@ -94,6 +100,7 @@ void ModalVoice::Render(
     aux[i] += temp[i];
   }
   
+  PLAITS_SET_INTERNAL(resonator_, internal_);
   resonator_.Process(f0, structure, brightness, damping, temp, out, size);
 }
 

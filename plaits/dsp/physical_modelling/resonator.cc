@@ -41,29 +41,36 @@ namespace plaits {
 using namespace std;
 using namespace stmlib;
 
-void Resonator::Init(float position, int resolution) {
-  resolution_ = min(resolution, kMaxNumModes);
+void Resonator::ComputeModeAmplitudes(float position) {
+  position_ = position;
   
   CosineOscillator amplitudes;
   amplitudes.Init<COSINE_OSCILLATOR_APPROXIMATE>(position);
   
-  for (int i = 0; i < resolution; ++i) {
+  for (int i = 0; i < kMaxNumModes; ++i) {
     mode_amplitude_[i] = amplitudes.Next() * 0.25f;
   }
+}
+
+void Resonator::Init(float position, int resolution) {
+  resolution_ = min(resolution, kMaxNumModes);
+  
+  ComputeModeAmplitudes(position);
   
   for (int i = 0; i < kMaxNumModes / kModeBatchSize; ++i) {
     mode_filters_[i].Init();
   }
 }
 
-inline float NthHarmonicCompensation(int n, float stiffness) {
+inline float NthHarmonicCompensation(
+    int n, float stiffness, float stiffness_decay) {
   float stretch_factor = 1.0f;
   for (int i = 0; i < n - 1; ++i) {
     stretch_factor += stiffness;
     if (stiffness < 0.0f) {
       stiffness *= 0.93f;
     } else {
-      stiffness *= 0.98f;
+      stiffness *= stiffness_decay;
     }
   }
   return 1.0f / stretch_factor;
@@ -77,16 +84,30 @@ void Resonator::Process(
     const float* in,
     float* out,
     size_t size) {
+  const float position = PLAITS_INTERNAL(internal_, MD_POSITION);
+  if (position != position_) {
+    ComputeModeAmplitudes(position);
+  }
+  int num_modes = static_cast<int>(PLAITS_INTERNAL(internal_, MD_MODES));
+  CONSTRAIN(num_modes, 1, resolution_);
+  int anchor = static_cast<int>(PLAITS_INTERNAL(internal_, MD_ANCHOR_PARTIAL));
+  CONSTRAIN(anchor, 1, kMaxNumModes);
+  const float stiffness_decay = PLAITS_INTERNAL(internal_, MD_STIFFNESS_DECAY);
+  
   float stiffness = Interpolate(lut_stiffness, structure, 64.0f);
-  f0 *= NthHarmonicCompensation(3, stiffness);
+  f0 *= NthHarmonicCompensation(anchor, stiffness, stiffness_decay);
   
   float harmonic = f0;
   float stretch_factor = 1.0f;
-  float q_sqrt = SemitonesToRatio(damping * 79.7f);
-  float q = 500.0f * q_sqrt * q_sqrt;
+  float q_sqrt = SemitonesToRatio(
+      damping * PLAITS_INTERNAL(internal_, MD_DECAY_SPAN));
+  float q = PLAITS_INTERNAL(internal_, MD_Q_BASE) * q_sqrt * q_sqrt;
   brightness *= 1.0f - structure * 0.3f;
   brightness *= 1.0f - damping * 0.3f;
-  float q_loss = brightness * (2.0f - brightness) * 0.85f + 0.15f;
+  float q_loss = min(
+      brightness * (2.0f - brightness) * 0.85f + \
+          PLAITS_INTERNAL(internal_, MD_HIGH_MODE_SUSTAIN),
+      1.0f);
   
   float mode_q[kModeBatchSize];
   float mode_f[kModeBatchSize];
@@ -96,7 +117,7 @@ void Resonator::Process(
   ResonatorSvf<kModeBatchSize>* batch_processor = &mode_filters_[0];
   
   
-  for (int i = 0; i < resolution_; ++i) {
+  for (int i = 0; i < num_modes; ++i) {
     float mode_frequency = harmonic * stretch_factor;
     if (mode_frequency >= 0.499f) {
       mode_frequency = 0.499f;
@@ -126,10 +147,28 @@ void Resonator::Process(
       stiffness *= 0.93f;
     } else {
       // This helps adding a few extra partials in the highest frequencies.
-      stiffness *= 0.98f;
+      stiffness *= stiffness_decay;
     }
     harmonic += f0;
     q *= q_loss;
+  }
+  
+  // A partial batch (fewer modes than the firmware's 24) is rendered with
+  // its unused filters silenced.
+  if (batch_counter) {
+    while (batch_counter < kModeBatchSize) {
+      mode_f[batch_counter] = 0.25f;
+      mode_q[batch_counter] = 1.0f;
+      mode_a[batch_counter] = 0.0f;
+      ++batch_counter;
+    }
+    batch_processor->Process<FILTER_MODE_BAND_PASS, true>(
+        mode_f,
+        mode_q,
+        mode_a,
+        in,
+        out,
+        size);
   }
 }
 
