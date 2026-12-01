@@ -19,8 +19,20 @@ worklet, a small JS facade, and a separate webcomponent editor in `ui/`.
   note events, note expressions (tuning, brightness, pressure) and per-note
   parameter offsets.
 
+- Engine internals: up to 12 of each engine's firmware constants (222 in all) are
+  per-voice parameters, defaulting to the firmware values. Four matrix targets,
+  Internal A–D, drive whichever internals each engine's slots point at.
+
 Plaits sources are patched under `PLAITS_PORTABLE` only (float output, accent and
 LPG-bypass overrides); the firmware build is unchanged.
+
+## Engine internals
+
+Each engine declares its internals once, in `plaits/dsp/engine/internals/<engine>.h`
+(see `plaits/dsp/engine/internals.h`). In the firmware build `PLAITS_INTERNAL(...)`
+compiles to the original constant. `plaits/browser/tests/internals_check.sh` checks
+that the firmware build compiles, that default internals render identically to the
+unmodified engines (golden), and that every internal is bounded and audible.
 
 ## Build
 
@@ -53,7 +65,8 @@ synth.setParameters([{ id: 2, value: 0.7 }]);
 ```
 
 Parameter ids: globals 0–20, envelopes `100 + 16·env + field`, LFOs
-`200 + 16·lfo + field`, matrix `1000 + 16·target + source`. The full table, with
+`200 + 16·lfo + field`, matrix `1000 + 16·target + source`, engine internals
+`2000 + 16·engine + k` (k < 12; k = 12–15 select the internals for Internal A–D). The full table, with
 ranges and defaults, is `plaits-params.json`.
 
 ## Editor
