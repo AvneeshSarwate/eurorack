@@ -29,11 +29,14 @@
 #ifndef PLAITS_DSP_ENGINE_SWARM_ENGINE_H_
 #define PLAITS_DSP_ENGINE_SWARM_ENGINE_H_
 
+#include <algorithm>
+
 #include "stmlib/dsp/polyblep.h"
 #include "stmlib/dsp/units.h"
 #include "stmlib/utils/random.h"
 
 #include "plaits/dsp/engine/engine.h"
+#include "plaits/dsp/engine/internals/swarm.h"
 #include "plaits/dsp/oscillator/oscillator.h"
 #include "plaits/dsp/oscillator/string_synth_oscillator.h"
 #include "plaits/dsp/oscillator/sine_oscillator.h"
@@ -58,11 +61,17 @@ class GrainEnvelope {
     filter_coefficient_ = 0.0f;
   }
   
-  inline void Step(float rate, bool burst_mode, bool start_burst) {
+  inline void Step(
+      float rate,
+      bool burst_mode,
+      bool start_burst,
+      float burst_speed,
+      float burst_decay,
+      float jitter) {
     bool randomize = false;
     if (start_burst) {
       phase_ = 0.5f;
-      fm_ = 16.0f;
+      fm_ = burst_speed;
       randomize = true;
     } else {
       phase_ += rate * fm_;
@@ -77,9 +86,12 @@ class GrainEnvelope {
       interval_ = stmlib::Random::GetFloat() - from_;
       // Randomize the duration of the grain.
       if (burst_mode) {
-        fm_ *= 0.8f + 0.2f * stmlib::Random::GetFloat();
+        fm_ *= burst_decay + 0.2f * stmlib::Random::GetFloat();
+        // Above a decay of 0.8 a burst can accelerate; bound it (the firmware
+        // never goes above its start value of 16).
+        fm_ = std::min(fm_, 64.0f);
       } else {
-        fm_ = 0.5f + 1.5f * stmlib::Random::GetFloat();
+        fm_ = 0.5f + jitter * stmlib::Random::GetFloat();
       }
     }
   }
@@ -208,15 +220,24 @@ class SwarmVoice {
       float* saw,
       float* sine,
       size_t size) {
-    envelope_.Step(density, burst_mode, start_burst);
+    envelope_.Step(
+        density,
+        burst_mode,
+        start_burst,
+        PLAITS_INTERNAL(internal_, SW_BURST_SPEED),
+        PLAITS_INTERNAL(internal_, SW_BURST_DECAY),
+        PLAITS_INTERNAL(internal_, SW_GRAIN_JITTER));
     
     const float scale = 1.0f / kNumSwarmVoices;
     const float amplitude = envelope_.amplitude(size_ratio) * scale;
 
     const float expo_amount = envelope_.frequency(size_ratio);
-    f0 *= stmlib::SemitonesToRatio(48.0f * expo_amount * spread * rank_);
+    f0 *= stmlib::SemitonesToRatio(
+        PLAITS_INTERNAL(internal_, SW_PITCH_SPREAD) * expo_amount * spread *
+        rank_);
     
-    const float linear_amount = rank_ * (rank_ + 0.01f) * spread * 0.25f;
+    const float linear_amount = rank_ * (rank_ + 0.01f) * spread * \
+        PLAITS_INTERNAL(internal_, SW_DETUNE);
     f0 *= 1.0f + linear_amount;
 
     saw_.Render(f0, amplitude, saw, size);
@@ -224,6 +245,8 @@ class SwarmVoice {
   };
   
  private:
+  PLAITS_INTERNAL_MEMBER
+
   float rank_;
 
   GrainEnvelope envelope_;

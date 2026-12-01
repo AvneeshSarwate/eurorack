@@ -31,7 +31,16 @@
 
 namespace plaits {
 
-#define PLAITS_CHIPTUNE_INTERNALS(X)
+// Square voices in oscillator/super_square_oscillator.h; bass and voice
+// polarity in engine2/chiptune_engine.cc (bass resolution passed on to
+// oscillator/nes_triangle_oscillator.h).
+#define PLAITS_CHIPTUNE_INTERNALS(X) \
+  X(CT_PULSE_WIDTH, "Pulse Width", "", 0.1f, 0.9f, 0.5f, INTERNAL_LINEAR) \
+  X(CT_SYNC_SWEEP, "Sync Sweep", "", 2.0f, 64.0f, 16.0f, INTERNAL_LOG) \
+  X(CT_PWM_LOW, "PWM Low Ratio", "x", 0.1f, 0.9f, 0.51f, INTERNAL_LINEAR) \
+  X(CT_BASS_BITS, "Bass Bits", "", 2.0f, 8.0f, 5.0f, INTERNAL_STEPPED) \
+  X(CT_BASS_OCTAVE, "Bass Octave", "oct", -3.0f, 1.0f, -1.0f, INTERNAL_STEPPED) \
+  X(CT_ODD_SIGN, "Odd Voice Sign", "", -1.0f, 1.0f, -1.0f, INTERNAL_LINEAR)
 
 PLAITS_DECLARE_INTERNALS(Chiptune, PLAITS_CHIPTUNE_INTERNALS)
 

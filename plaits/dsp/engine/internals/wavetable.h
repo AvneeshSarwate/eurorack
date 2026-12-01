@@ -31,7 +31,14 @@
 
 namespace plaits {
 
-#define PLAITS_WAVETABLE_INTERNALS(X)
+// All in engine/wavetable_engine.cc.
+#define PLAITS_WAVETABLE_INTERNALS(X) \
+  X(WTB_STEP_ZONE, "Step Zone", "", 0.0f, 7.0f, 3.0f, INTERNAL_LINEAR) \
+  X(WTB_STEP_SHARPNESS, "Step Sharpness", "x", 1.0f, 64.0f, 16.0f, INTERNAL_LOG) \
+  X(WTB_TONE, "Tone", "x", 0.05f, 8.0f, 1.0f, INTERNAL_LOG) \
+  X(WTB_AUX_BITS, "Aux Bits", "", 1.0f, 10.0f, 5.0f, INTERNAL_STEPPED) \
+  X(WTB_SCAN_SPEED, "Scan Speed", "x", 0.1f, 10.0f, 1.0f, INTERNAL_LOG) \
+  X(WTB_KNOB_RESPONSE, "Knob Response", "x", 0.05f, 5.0f, 1.0f, INTERNAL_LOG)
 
 PLAITS_DECLARE_INTERNALS(Wavetable, PLAITS_WAVETABLE_INTERNALS)
 

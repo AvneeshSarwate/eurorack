@@ -31,6 +31,7 @@
 
 #include "plaits/dsp/chords/chord_bank.h"
 #include "plaits/dsp/engine/chord_engine.h"
+#include "plaits/dsp/engine/internals/string_machine.h"
 #include "stmlib/dsp/filter.h"
 #include "plaits/dsp/fx/ensemble.h"
 

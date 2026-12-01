@@ -29,10 +29,13 @@
 #ifndef PLAITS_DSP_FX_ENSEMBLE_H_
 #define PLAITS_DSP_FX_ENSEMBLE_H_
 
+#include <algorithm>
+
 #include "stmlib/stmlib.h"
 
 #include "stmlib/dsp/dsp.h"
 
+#include "plaits/dsp/engine/internals/string_machine.h"
 #include "plaits/dsp/oscillator/sine_oscillator.h"
 #include "plaits/dsp/fx/fx_engine.h"
 #include "plaits/resources.h"
@@ -62,6 +65,15 @@ class Ensemble {
     E::DelayLine<Memory, 1> line_r;
     E::Context c;
     
+    const float rate = PLAITS_INTERNAL(internal_, SM_CHORUS_RATE);
+    const uint32_t slow_increment = static_cast<uint32_t>(67289.0f * rate);
+    const uint32_t fast_increment = static_cast<uint32_t>(589980.0f * rate);
+    const float depth_scale = PLAITS_INTERNAL(internal_, SM_CHORUS_DEPTH);
+    const float slow_depth = 160.0f * depth_scale;
+    const float fast_depth = 16.0f * depth_scale;
+    // The centre moves up with deeper modulation so the delay stays positive.
+    const float center = std::max(192.0f, 176.0f * depth_scale + 2.0f);
+    
     while (size--) {
       engine_.Start(&c);
       float dry_amount = 1.0f - amount_ * 0.5f;
@@ -70,8 +82,8 @@ class Ensemble {
       const uint32_t one_third = 1417339207UL;
       const uint32_t two_third = 2834678415UL;
       
-      phase_1_ += 67289; // 0.75 Hz
-      phase_2_ += 589980; // 6.57 Hz
+      phase_1_ += slow_increment; // 0.75 Hz
+      phase_2_ += fast_increment; // 6.57 Hz
       float slow_0 = SineRaw(phase_1_);
       float slow_120 = SineRaw(phase_1_ + one_third);
       float slow_240 = SineRaw(phase_1_ + two_third);
@@ -80,8 +92,8 @@ class Ensemble {
       float fast_240 = SineRaw(phase_2_ + two_third);
       
       // Max deviation: 176
-      float a = depth_ * 160.0f;
-      float b = depth_ * 16.0f;
+      float a = depth_ * slow_depth;
+      float b = depth_ * fast_depth;
       
       float mod_1 = slow_0 * a + fast_0 * b;
       float mod_2 = slow_120 * a + fast_120 * b;
@@ -95,15 +107,15 @@ class Ensemble {
       c.Read(*right, 1.0f);
       c.Write(line_r, 0.0f);
     
-      c.Interpolate(line_l, mod_1 + 192, 0.33f);
-      c.Interpolate(line_l, mod_2 + 192, 0.33f);
-      c.Interpolate(line_r, mod_3 + 192, 0.33f);
+      c.Interpolate(line_l, mod_1 + center, 0.33f);
+      c.Interpolate(line_l, mod_2 + center, 0.33f);
+      c.Interpolate(line_r, mod_3 + center, 0.33f);
       c.Write(wet, 0.0f);
       *left = wet * amount_ + *left * dry_amount;
       
-      c.Interpolate(line_r, mod_1 + 192, 0.33f);
-      c.Interpolate(line_r, mod_2 + 192, 0.33f);
-      c.Interpolate(line_l, mod_3 + 192, 0.33f);
+      c.Interpolate(line_r, mod_1 + center, 0.33f);
+      c.Interpolate(line_r, mod_2 + center, 0.33f);
+      c.Interpolate(line_l, mod_3 + center, 0.33f);
       c.Write(wet, 0.0f);
       *right = wet * amount_ + *right * dry_amount;
       left++;
@@ -120,6 +132,8 @@ class Ensemble {
   }
   
  private:
+  PLAITS_INTERNAL_MEMBER
+
   E engine_;
   
   float amount_;

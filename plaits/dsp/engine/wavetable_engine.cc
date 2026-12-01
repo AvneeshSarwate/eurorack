@@ -118,25 +118,39 @@ void WavetableEngine::Render(
     bool* already_enveloped) {
   const float f0 = NoteToFrequency(parameters.note);
   
-  ONE_POLE(x_pre_lp_, parameters.timbre * 6.9999f, 0.2f);
-  ONE_POLE(y_pre_lp_, parameters.morph * 6.9999f, 0.2f);
-  ONE_POLE(z_pre_lp_, parameters.harmonics * 6.9999f, 0.05f);
+  const float response = PLAITS_INTERNAL(
+      parameters.internal, WTB_KNOB_RESPONSE);
+  ONE_POLE(x_pre_lp_, parameters.timbre * 6.9999f, 0.2f * response);
+  ONE_POLE(y_pre_lp_, parameters.morph * 6.9999f, 0.2f * response);
+  ONE_POLE(z_pre_lp_, parameters.harmonics * 6.9999f, 0.05f * response);
   
   const float x = x_pre_lp_;
   const float y = y_pre_lp_;
   const float z = z_pre_lp_;
   
-  const float quantization = min(max(z - 3.0f, 0.0f), 1.0f);
+  const float quantization = min(
+      max(z - PLAITS_INTERNAL(parameters.internal, WTB_STEP_ZONE), 0.0f), 1.0f);
   const float lp_coefficient = min(
-      max(2.0f * f0 * (4.0f - 3.0f * quantization), 0.01f), 0.1f);
+      max(2.0f * f0 * PLAITS_INTERNAL(parameters.internal, WTB_SCAN_SPEED) *
+          (4.0f - 3.0f * quantization), 0.01f), 0.1f);
+  const float sharpness = PLAITS_INTERNAL(
+      parameters.internal, WTB_STEP_SHARPNESS);
+  const float tone = PLAITS_INTERNAL(parameters.internal, WTB_TONE);
+  int aux_bits = static_cast<int>(
+      PLAITS_INTERNAL(parameters.internal, WTB_AUX_BITS));
+  CONSTRAIN(aux_bits, 1, 10);
+  const float aux_levels = static_cast<float>(1 << aux_bits);
   
   MAKE_INTEGRAL_FRACTIONAL(x);
   MAKE_INTEGRAL_FRACTIONAL(y);
   MAKE_INTEGRAL_FRACTIONAL(z);
   
-  x_fractional += quantization * (Clamp(x_fractional, 16.0f) - x_fractional);
-  y_fractional += quantization * (Clamp(y_fractional, 16.0f) - y_fractional);
-  z_fractional += quantization * (Clamp(z_fractional, 16.0f) - z_fractional);
+  x_fractional += quantization * \
+      (Clamp(x_fractional, sharpness) - x_fractional);
+  y_fractional += quantization * \
+      (Clamp(y_fractional, sharpness) - y_fractional);
+  z_fractional += quantization * \
+      (Clamp(z_fractional, sharpness) - z_fractional);
   
   ParameterInterpolator x_modulation(
       &previous_x_, static_cast<float>(x_integral) + x_fractional, size);
@@ -151,7 +165,7 @@ void WavetableEngine::Render(
     const float f0 = f0_modulation.Next();
     
     const float gain = (1.0f / (f0 * 131072.0f)) * (0.95f - f0);
-    const float cutoff = min(kTableSizeF * f0, 1.0f);
+    const float cutoff = min(kTableSizeF * f0 * tone, 1.0f);
     
     ONE_POLE(x_lp_, x_modulation.Next(), lp_coefficient);
     ONE_POLE(y_lp_, y_modulation.Next(), lp_coefficient);
@@ -211,7 +225,8 @@ void WavetableEngine::Render(
       float mix = xyz0 + (xyz1 - xyz0) * z_fractional;
       mix = diff_out_.Process(cutoff, mix) * gain;
       *out++ = mix;
-      *aux++ = static_cast<float>(static_cast<int>(mix * 32.0f)) / 32.0f;
+      *aux++ = static_cast<float>(
+          static_cast<int>(mix * aux_levels)) / aux_levels;
     }
   }
 }

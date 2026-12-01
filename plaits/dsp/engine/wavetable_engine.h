@@ -30,6 +30,7 @@
 #define PLAITS_DSP_ENGINE_WAVETABLE_ENGINE_H_
 
 #include "plaits/dsp/engine/engine.h"
+#include "plaits/dsp/engine/internals/wavetable.h"
 #include "plaits/dsp/oscillator/wavetable_oscillator.h"
 
 namespace plaits {

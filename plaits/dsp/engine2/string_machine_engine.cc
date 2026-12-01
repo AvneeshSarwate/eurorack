@@ -88,7 +88,10 @@ void StringMachineEngine::Render(
     float* aux,
     size_t size,
     bool* already_enveloped) {
-  ONE_POLE(morph_lp_, parameters.morph, 0.1f);
+  PLAITS_SET_INTERNAL(ensemble_, parameters.internal);
+
+  ONE_POLE(morph_lp_, parameters.morph,
+           PLAITS_INTERNAL(parameters.internal, SM_MORPH_RESPONSE));
   ONE_POLE(timbre_lp_, parameters.timbre, 0.1f);
 
   chords_.set_chord(parameters.harmonics);
@@ -96,7 +99,8 @@ void StringMachineEngine::Render(
   float harmonics[kChordNumHarmonics * 2 + 2];
   float registration = max(morph_lp_, 0.0f);
   ComputeRegistration(registration, harmonics);
-  harmonics[kChordNumHarmonics * 2] = 0.0f;
+  harmonics[kChordNumHarmonics * 2] = PLAITS_INTERNAL(
+      parameters.internal, SM_SAW_1);
 
   // Render string/organ sound.
   fill(&out[0], &out[size], 0.0f);
@@ -115,20 +119,27 @@ void StringMachineEngine::Render(
   }
   
   // Pass through VCF.
-  const float cutoff = 2.2f * f0 * SemitonesToRatio(120.0f * parameters.timbre);
-  svf_[0].set_f_q<FREQUENCY_DIRTY>(cutoff, 1.0f);
-  svf_[1].set_f_q<FREQUENCY_DIRTY>(cutoff * 1.5f, 1.0f);
+  const float cutoff = PLAITS_INTERNAL(parameters.internal, SM_CUTOFF) * f0 *
+      SemitonesToRatio(PLAITS_INTERNAL(parameters.internal, SM_CUTOFF_SPAN) *
+                       parameters.timbre);
+  const float q = PLAITS_INTERNAL(parameters.internal, SM_RESONANCE);
+  svf_[0].set_f_q<FREQUENCY_DIRTY>(cutoff, q);
+  svf_[1].set_f_q<FREQUENCY_DIRTY>(
+      cutoff * PLAITS_INTERNAL(parameters.internal, SM_STEREO_CUTOFF), q);
+  const float crossfeed = PLAITS_INTERNAL(parameters.internal, SM_CROSSFEED);
 
   // Mixdown.
   for (size_t i = 0; i < size; ++i) {
     const float l = svf_[0].Process<FILTER_MODE_LOW_PASS>(out[i]);
     const float r = svf_[1].Process<FILTER_MODE_LOW_PASS>(aux[i]);
-    out[i] = 0.66f * l + 0.33f * r;
-    aux[i] = 0.66f * r + 0.33f * l;
+    out[i] = 0.66f * l + crossfeed * r;
+    aux[i] = 0.66f * r + crossfeed * l;
   }
 
   // Ensemble FX.
-  const float amount = fabsf(parameters.timbre - 0.5f) * 2.0f;
+  const float amount = max(
+      fabsf(parameters.timbre - 0.5f) * 2.0f,
+      PLAITS_INTERNAL(parameters.internal, SM_CHORUS_FLOOR));
   const float depth = 0.35f + 0.65f * parameters.timbre;
   ensemble_.set_amount(amount);
   ensemble_.set_depth(depth);

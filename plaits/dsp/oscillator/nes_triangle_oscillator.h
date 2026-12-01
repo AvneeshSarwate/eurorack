@@ -54,10 +54,13 @@ class NESTriangleOscillator {
     frequency_ = 0.001f;
   }
   
-  inline void Render(float frequency, float* out, size_t size) {
+  // bits: resolution of the stepped triangle (the browser port's internal
+  // CT_BASS_BITS); the firmware always uses num_bits.
+  inline void Render(
+      float frequency, float* out, size_t size, int bits = num_bits) {
     // Compute all constants needed to scale the waveform and its
     // discontinuities.
-    const int num_steps = 1 << num_bits;
+    const int num_steps = 1 << bits;
     const int half = num_steps / 2;
     const int top = num_steps != 2 ? num_steps - 1 : 2;
     const float num_steps_f = static_cast<float>(num_steps);

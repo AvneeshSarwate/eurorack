@@ -31,7 +31,16 @@
 
 namespace plaits {
 
-#define PLAITS_WAVE_TERRAIN_INTERNALS(X)
+// All in engine2/wave_terrain_engine.cc. Warp and softness reshape the five
+// analytic terrains (the wavetable terrains are left alone).
+#define PLAITS_WAVE_TERRAIN_INTERNALS(X) \
+  X(WT_WARP, "Terrain Warp", "x", 0.25f, 4.0f, 1.0f, INTERNAL_LOG) \
+  X(WT_SOFTNESS, "Terrain Softness", "x", 0.25f, 4.0f, 1.0f, INTERNAL_LOG) \
+  X(WT_OFFSET_SPAN, "Offset Span", "", 0.0f, 2.0f, 1.9f, INTERNAL_LINEAR) \
+  X(WT_AUX_PM_DEPTH, "Aux PM Depth", "", 0.0f, 1.5f, 0.5f, INTERNAL_LINEAR) \
+  X(WT_RADIUS_MIN, "Min Radius", "", 0.0f, 0.5f, 0.1f, INTERNAL_LINEAR) \
+  X(WT_RADIUS_SPAN, "Radius Span", "", 0.0f, 1.5f, 0.9f, INTERNAL_LINEAR) \
+  X(WT_HF_DAMPING, "HF Damping", "", 0.0f, 32.0f, 8.0f, INTERNAL_LINEAR)
 
 PLAITS_DECLARE_INTERNALS(WaveTerrain, PLAITS_WAVE_TERRAIN_INTERNALS)
 
