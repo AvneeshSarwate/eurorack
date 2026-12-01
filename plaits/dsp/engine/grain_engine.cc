@@ -29,6 +29,7 @@
 #include <algorithm>
 
 #include "plaits/dsp/engine/grain_engine.h"
+#include "plaits/dsp/engine/internals/grain.h"
 
 namespace plaits {
 
@@ -57,23 +58,39 @@ void GrainEngine::Render(
   const float root = parameters.note;
   const float f0 = NoteToFrequency(root);
   
-  const float f1 = NoteToFrequency(24.0f + 84.0f * parameters.timbre);
-  const float ratio = SemitonesToRatio(-24.0f + 48.0f * parameters.harmonics);
+  const float f1 = NoteToFrequency(
+      PLAITS_INTERNAL(parameters.internal, GR_FORMANT_BASE) + \
+      PLAITS_INTERNAL(parameters.internal, GR_FORMANT_SPAN) * \
+          parameters.timbre);
+  const float spread = PLAITS_INTERNAL(parameters.internal, GR_FORMANT_SPREAD);
+  const float ratio = SemitonesToRatio(
+      -spread + 2.0f * spread * parameters.harmonics);
   const float carrier_bleed = parameters.harmonics < 0.5f
       ? 1.0f - 2.0f * parameters.harmonics
       : 0.0f;
-  const float carrier_bleed_fixed = carrier_bleed * (2.0f - carrier_bleed);
+  const float carrier_bleed_fixed = carrier_bleed * (2.0f - carrier_bleed) * \
+      PLAITS_INTERNAL(parameters.internal, GR_BLEED);
   const float carrier_shape = 0.33f + (parameters.morph - 0.33f) * \
-      max(1.0f - f0 * 24.0f, 0.0f);
+      max(1.0f - f0 * PLAITS_INTERNAL(
+          parameters.internal, GR_SHAPE_TAMING), 0.0f);
+  const float formant_2_level = PLAITS_INTERNAL(
+      parameters.internal, GR_FORMANT2_LEVEL);
+  const float low_cut = PLAITS_INTERNAL(parameters.internal, GR_LOW_CUT) * f0;
+  
+  PLAITS_SET_INTERNAL(grainlet_[0], parameters.internal);
+  PLAITS_SET_INTERNAL(grainlet_[1], parameters.internal);
   
   grainlet_[0].Render(f0, f1, carrier_shape, carrier_bleed_fixed, out, size);
   grainlet_[1].Render(f0, f1 * ratio, carrier_shape, carrier_bleed_fixed, aux, size);
-  dc_blocker_[0].set_f<FREQUENCY_DIRTY>(0.3f * f0);
+  dc_blocker_[0].set_f<FREQUENCY_DIRTY>(low_cut);
   for (size_t i = 0; i < size; ++i) {
-    out[i] = dc_blocker_[0].Process<FILTER_MODE_HIGH_PASS>(out[i] + aux[i]);
+    out[i] = dc_blocker_[0].Process<FILTER_MODE_HIGH_PASS>(
+        out[i] + aux[i] * formant_2_level);
   }
 
-  const float cutoff = NoteToFrequency(root + 96.0f * parameters.timbre);
+  const float cutoff = NoteToFrequency(
+      root + PLAITS_INTERNAL(parameters.internal, GR_Z_SPAN) * \
+          parameters.timbre);
   z_oscillator_.Render(
       f0,
       cutoff,
@@ -82,7 +99,7 @@ void GrainEngine::Render(
       aux,
       size);
   
-  dc_blocker_[1].set_f<FREQUENCY_DIRTY>(0.3f * f0);
+  dc_blocker_[1].set_f<FREQUENCY_DIRTY>(low_cut);
   dc_blocker_[1].Process<FILTER_MODE_HIGH_PASS>(aux, size);
 }
 

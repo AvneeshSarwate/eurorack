@@ -35,11 +35,10 @@
 
 #include <algorithm>
 
+#include "plaits/dsp/engine/internals/virtual_analog.h"
 #include "plaits/dsp/oscillator/oscillator.h"
 
 namespace plaits {
-
-const float kVariableSawNotchDepth = 0.2f;
 
 class VariableSawOscillator {
  public:
@@ -78,6 +77,7 @@ class VariableSawOscillator {
     stmlib::ParameterInterpolator waveshape_modulation(
         &waveshape_, waveshape, size);
 
+    const float notch_depth = PLAITS_INTERNAL(internal_, VA_NOTCH_DEPTH);
     float next_sample = next_sample_;
     
     while (size--) {
@@ -96,7 +96,7 @@ class VariableSawOscillator {
       
       if (!high_ && phase_ >= pw) {
         const float triangle_step = (slope_up + slope_down) * frequency * triangle_amount;
-        const float notch = (kVariableSawNotchDepth + 1.0f - pw) * notch_amount;
+        const float notch = (notch_depth + 1.0f - pw) * notch_amount;
         const float t = (phase_ - pw) / (previous_pw_ - pw + frequency);
         this_sample += notch * stmlib::ThisBlepSample(t);
         next_sample += notch * stmlib::NextBlepSample(t);
@@ -106,7 +106,7 @@ class VariableSawOscillator {
       } else if (phase_ >= 1.0f) {
         phase_ -= 1.0f;
         const float triangle_step = (slope_up + slope_down) * frequency * triangle_amount;
-        const float notch = (kVariableSawNotchDepth + 1.0f) * notch_amount;
+        const float notch = (notch_depth + 1.0f) * notch_amount;
         const float t = phase_ / frequency;
         this_sample -= notch * stmlib::ThisBlepSample(t);
         next_sample -= notch * stmlib::NextBlepSample(t);
@@ -121,10 +121,11 @@ class VariableSawOscillator {
           slope_up,
           slope_down,
           triangle_amount,
-          notch_amount);
+          notch_amount,
+          notch_depth);
       previous_pw_ = pw;
 
-      *out++ = (2.0f * this_sample - 1.0f) / (1.0f + kVariableSawNotchDepth);
+      *out++ = (2.0f * this_sample - 1.0f) / (1.0f + notch_depth);
     }
     
     next_sample_ = next_sample;
@@ -132,14 +133,17 @@ class VariableSawOscillator {
 
 
  private:
+  PLAITS_INTERNAL_MEMBER
+
   inline float ComputeNaiveSample(
       float phase,
       float pw,
       float slope_up,
       float slope_down,
       float triangle_amount,
-      float notch_amount) const {
-    float notch_saw = phase < pw ? phase : 1.0f + kVariableSawNotchDepth;
+      float notch_amount,
+      float notch_depth) const {
+    float notch_saw = phase < pw ? phase : 1.0f + notch_depth;
     float triangle = phase < pw
         ? phase * slope_up
         : 1.0f - (phase - pw) * slope_down;

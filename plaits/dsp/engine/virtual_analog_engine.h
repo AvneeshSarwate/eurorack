@@ -52,7 +52,7 @@ class VirtualAnalogEngine : public Engine {
       bool* already_enveloped);
   
  private:
-  float ComputeDetuning(float detune) const;
+  float ComputeDetuning(float detune, float beat_offset = 0.0f) const;
   
   VariableShapeOscillator primary_;
   VariableShapeOscillator auxiliary_;

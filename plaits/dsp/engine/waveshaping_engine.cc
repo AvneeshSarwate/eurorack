@@ -33,6 +33,7 @@
 #include "stmlib/dsp/parameter_interpolator.h"
 #include "stmlib/utils/dsp.h"
 
+#include "plaits/dsp/engine/internals/waveshaping.h"
 #include "plaits/dsp/oscillator/sine_oscillator.h"
 #include "plaits/resources.h"
 
@@ -70,11 +71,13 @@ void WaveshapingEngine::Render(
   const float root = parameters.note;
   
   const float f0 = NoteToFrequency(root);
-  const float pw = parameters.morph * 0.45f + 0.5f;
+  const float pw = parameters.morph * \
+      PLAITS_INTERNAL(parameters.internal, WS_SKEW_RANGE) + 0.5f;
   
   // Start from bandlimited slope signal.
   slope_.Render<OSCILLATOR_SHAPE_SLOPE>(f0, pw, out, size);
-  triangle_.Render<OSCILLATOR_SHAPE_SLOPE>(f0, 0.5f, aux, size);
+  triangle_.Render<OSCILLATOR_SHAPE_SLOPE>(
+      f0, PLAITS_INTERNAL(parameters.internal, WS_AUX_SKEW), aux, size);
 
   // Try to estimate how rich the spectrum is, and reduce the range of the
   // waveshaping control accordingly.
@@ -94,14 +97,18 @@ void WaveshapingEngine::Render(
       size);
   ParameterInterpolator wf_gain_modulation(
       &previous_wavefolder_gain_,
-      0.03f + 0.46f * wavefolder_gain * wavefolder_gain_attenuation,
+      PLAITS_INTERNAL(parameters.internal, WS_FOLD_FLOOR) + \
+          PLAITS_INTERNAL(parameters.internal, WS_FOLD_RANGE) * \
+          wavefolder_gain * wavefolder_gain_attenuation,
       size);
   const float overtone_gain = parameters.timbre * (2.0f - parameters.timbre);
   ParameterInterpolator overtone_gain_modulation(
       &previous_overtone_gain_,
-      overtone_gain * (2.0f - overtone_gain),
+      overtone_gain * (2.0f - overtone_gain) * \
+          PLAITS_INTERNAL(parameters.internal, WS_AUX_FOLD),
       size);
   
+  const float fold_bias = PLAITS_INTERNAL(parameters.internal, WS_FOLD_BIAS);
   for (size_t i = 0; i < size; ++i) {
     float shape = shape_modulation.Next() * 3.9999f;
     MAKE_INTEGRAL_FRACTIONAL(shape);
@@ -122,7 +129,10 @@ void WaveshapingEngine::Render(
     float y = y0 + (y1 - y0) * ws_index_fractional;
     
     float mix = x + (y - x) * shape_fractional;
-    float index = mix * wf_gain_modulation.Next() + 0.5f;
+    float index = mix * wf_gain_modulation.Next() + fold_bias;
+    // The fold tables are read on [0, 1]: a bias or depth that reaches past
+    // their ends clips.
+    CONSTRAIN(index, 0.0f, 1.0f);
     float fold = InterpolateHermite(
         lut_fold + 1, index, 512.0f);
     float fold_2 = -InterpolateHermite(

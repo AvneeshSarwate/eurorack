@@ -31,7 +31,14 @@
 
 namespace plaits {
 
-#define PLAITS_WAVESHAPING_INTERNALS(X)
+// engine/waveshaping_engine.cc.
+#define PLAITS_WAVESHAPING_INTERNALS(X) \
+  X(WS_FOLD_RANGE, "Fold Range", "", 0.05f, 0.6f, 0.46f, INTERNAL_LINEAR) \
+  X(WS_FOLD_BIAS, "Fold Bias", "", 0.3f, 0.7f, 0.5f, INTERNAL_LINEAR) \
+  X(WS_SKEW_RANGE, "Skew Range", "", -0.45f, 0.45f, 0.45f, INTERNAL_LINEAR) \
+  X(WS_AUX_FOLD, "Aux Fold", "", 0.0f, 1.0f, 1.0f, INTERNAL_LINEAR) \
+  X(WS_FOLD_FLOOR, "Fold Floor", "", 0.0f, 0.2f, 0.03f, INTERNAL_LINEAR) \
+  X(WS_AUX_SKEW, "Aux Skew", "", 0.05f, 0.95f, 0.5f, INTERNAL_LINEAR)
 
 PLAITS_DECLARE_INTERNALS(Waveshaping, PLAITS_WAVESHAPING_INTERNALS)
 

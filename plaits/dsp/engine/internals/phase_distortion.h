@@ -31,7 +31,14 @@
 
 namespace plaits {
 
-#define PLAITS_PHASE_DISTORTION_INTERNALS(X)
+// engine2/phase_distortion_engine.cc.
+#define PLAITS_PHASE_DISTORTION_INTERNALS(X) \
+  X(PD_MAX_INDEX, "Max Index", "", 1.0f, 24.0f, 8.0f, INTERNAL_LOG) \
+  X(PD_MOD_SHAPE, "Mod Shape", "", 0.0f, 1.0f, 0.0f, INTERNAL_LINEAR) \
+  X(PD_SKEW_RANGE, "Skew Range", "", -0.49f, 0.49f, 0.49f, INTERNAL_LINEAR) \
+  X(PD_MOD_DETUNE, "Mod Detune", "st", -12.0f, 12.0f, 0.0f, INTERNAL_LINEAR) \
+  X(PD_INDEX_CURVE, "Index Curve", "", 1.0f, 3.0f, 2.0f, INTERNAL_LINEAR) \
+  X(PD_HF_TAMING, "HF Taming", "", 0.0f, 4.0f, 3.8f, INTERNAL_LINEAR)
 
 PLAITS_DECLARE_INTERNALS(PhaseDistortion, PLAITS_PHASE_DISTORTION_INTERNALS)
 

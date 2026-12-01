@@ -34,6 +34,7 @@
 #include "stmlib/dsp/parameter_interpolator.h"
 #include "stmlib/dsp/polyblep.h"
 
+#include "plaits/dsp/engine/internals/grain.h"
 #include "plaits/dsp/oscillator/oscillator.h"
 #include "plaits/dsp/oscillator/sine_oscillator.h"
 
@@ -139,13 +140,16 @@ class GrainletOscillator {
   }
 
  private:
+  PLAITS_INTERNAL_MEMBER
+
   inline float Carrier(float phase, float shape) {
     shape *= 3.0f;
     MAKE_INTEGRAL_FRACTIONAL(shape);
     float t = 1.0f - shape_fractional;
     
     if (shape_integral == 0) {
-      phase = phase * (1.0f + t * t * t * 15.0f);
+      phase = phase * (
+          1.0f + t * t * t * PLAITS_INTERNAL(internal_, GR_WINDOW_SQUEEZE));
       if (phase >= 1.0f) {
         phase = 1.0f;
       }
@@ -160,7 +164,8 @@ class GrainletOscillator {
       phase += 0.75f;
     } else {
       t = 1.0f - t;
-      phase = 0.25f + phase * (0.5f + t * t * t * 14.5f);
+      phase = 0.25f + phase * (
+          0.5f + t * t * t * PLAITS_INTERNAL(internal_, GR_WINDOW_STRETCH));
       if (phase >= 0.75f) phase = 0.75f;
     }
     return (Sine(phase) + 1.0f) * 0.25f;
