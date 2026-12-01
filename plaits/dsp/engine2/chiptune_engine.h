@@ -31,6 +31,7 @@
 
 #include "plaits/dsp/chords/chord_bank.h"
 #include "plaits/dsp/engine/engine.h"
+#include "plaits/dsp/engine/internals/chiptune.h"
 #include "plaits/dsp/engine2/arpeggiator.h"
 #include "plaits/dsp/oscillator/nes_triangle_oscillator.h"
 #include "plaits/dsp/oscillator/super_square_oscillator.h"

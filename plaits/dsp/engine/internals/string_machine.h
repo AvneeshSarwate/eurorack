@@ -31,7 +31,19 @@
 
 namespace plaits {
 
-#define PLAITS_STRING_MACHINE_INTERNALS(X)
+// VCF, mixdown and registration in engine2/string_machine_engine.cc; chorus
+// in fx/ensemble.h.
+#define PLAITS_STRING_MACHINE_INTERNALS(X) \
+  X(SM_CUTOFF, "Cutoff Offset", "x", 0.5f, 8.0f, 2.2f, INTERNAL_LOG) \
+  X(SM_RESONANCE, "Resonance", "", 1.0f, 6.0f, 1.0f, INTERNAL_LOG) \
+  X(SM_CHORUS_RATE, "Chorus Rate", "x", 0.25f, 4.0f, 1.0f, INTERNAL_LOG) \
+  X(SM_CHORUS_DEPTH, "Chorus Depth", "x", 0.0f, 1.4f, 1.0f, INTERNAL_LINEAR) \
+  X(SM_SAW_1, "Saw 1' Level", "", 0.0f, 1.0f, 0.0f, INTERNAL_LINEAR) \
+  X(SM_STEREO_CUTOFF, "Stereo Cutoff", "x", 0.5f, 4.0f, 1.5f, INTERNAL_LOG) \
+  X(SM_CROSSFEED, "Crossfeed", "", 0.0f, 0.66f, 0.33f, INTERNAL_LINEAR) \
+  X(SM_CHORUS_FLOOR, "Chorus Floor", "", 0.0f, 1.0f, 0.0f, INTERNAL_LINEAR) \
+  X(SM_CUTOFF_SPAN, "Cutoff Span", "st", 36.0f, 126.0f, 120.0f, INTERNAL_LINEAR) \
+  X(SM_MORPH_RESPONSE, "Morph Response", "", 0.005f, 1.0f, 0.1f, INTERNAL_LOG)
 
 PLAITS_DECLARE_INTERNALS(StringMachine, PLAITS_STRING_MACHINE_INTERNALS)
 

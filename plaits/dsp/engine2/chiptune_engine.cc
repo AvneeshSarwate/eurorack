@@ -40,6 +40,9 @@ void ChiptuneEngine::Init(BufferAllocator* allocator) {
   for (int i = 0; i < kChordNumNotes; ++i) {
     voice_[i].Init();
   }
+  // The loop above skips the fifth chord voice. Zero it, as at power-up, so
+  // that a re-Init renders the same as the first one.
+  voice_[kChordNumNotes].Clear();
   
   chords_.Init(allocator);
   
@@ -62,6 +65,10 @@ void ChiptuneEngine::Render(
     float* aux,
     size_t size,
     bool* already_enveloped) {
+  for (int i = 0; i < kChordNumVoices; ++i) {
+    PLAITS_SET_INTERNAL(voice_[i], parameters.internal);
+  }
+
   const float f0 = NoteToFrequency(parameters.note);
   const float shape = parameters.morph * 0.995f;
   const bool clocked = !(parameters.trigger & TRIGGER_UNPATCHED);
@@ -92,7 +99,7 @@ void ChiptuneEngine::Render(
     chords_.set_chord(parameters.harmonics);
     chords_.ComputeChordInversion(parameters.timbre, ratios, amplitudes);
     for (int j = 1; j < kChordNumVoices; j += 2) {
-      amplitudes[j] = -amplitudes[j];
+      amplitudes[j] *= PLAITS_INTERNAL(parameters.internal, CT_ODD_SIGN);
     }
   
     fill(&out[0], &out[size], 0.0f);
@@ -106,7 +113,19 @@ void ChiptuneEngine::Render(
   }
   
   // Render bass note.
-  bass_.Render(f0 * 0.5f * root_transposition, aux, size);
+  // Octave -1 gives the firmware's 0.5 exactly.
+  int bass_octave = static_cast<int>(
+      PLAITS_INTERNAL(parameters.internal, CT_BASS_OCTAVE));
+  CONSTRAIN(bass_octave, -3, 1);
+  int bass_bits = static_cast<int>(
+      PLAITS_INTERNAL(parameters.internal, CT_BASS_BITS));
+  CONSTRAIN(bass_bits, 2, 8);
+  const float bass_ratio = static_cast<float>(1 << (bass_octave + 3)) * 0.125f;
+  bass_.Render(
+      f0 * bass_ratio * root_transposition,
+      aux,
+      size,
+      bass_bits);
   
   // Apply envelope if necessary.
   if (envelope_shape_ != NO_ENVELOPE) {

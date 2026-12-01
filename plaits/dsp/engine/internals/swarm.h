@@ -31,7 +31,18 @@
 
 namespace plaits {
 
-#define PLAITS_SWARM_INTERNALS(X)
+// Rate, size and spread curve in engine/swarm_engine.cc; pitch cloud and
+// grain timing in engine/swarm_engine.h (SwarmVoice, GrainEnvelope).
+#define PLAITS_SWARM_INTERNALS(X) \
+  X(SW_PITCH_SPREAD, "Pitch Spread", "st", 0.0f, 90.0f, 48.0f, INTERNAL_LINEAR) \
+  X(SW_DETUNE, "Detune", "", 0.0f, 1.0f, 0.25f, INTERNAL_LINEAR) \
+  X(SW_GRAIN_SIZE, "Grain Size", "", 0.05f, 2.0f, 0.25f, INTERNAL_LOG) \
+  X(SW_GRAIN_RATE, "Grain Rate", "x", 0.1f, 10.0f, 1.0f, INTERNAL_LOG) \
+  X(SW_BURST_SPEED, "Burst Speed", "", 1.0f, 64.0f, 16.0f, INTERNAL_LOG) \
+  X(SW_BURST_DECAY, "Burst Decay", "", 0.4f, 1.0f, 0.8f, INTERNAL_LINEAR) \
+  X(SW_SIZE_STAGGER, "Size Stagger", "", 0.8f, 1.0f, 0.97f, INTERNAL_LINEAR) \
+  X(SW_GRAIN_JITTER, "Grain Jitter", "", 0.0f, 4.0f, 1.5f, INTERNAL_LINEAR) \
+  X(SW_SPREAD_CURVE, "Spread Curve", "", 1.0f, 4.0f, 3.0f, INTERNAL_LINEAR)
 
 PLAITS_DECLARE_INTERNALS(Swarm, PLAITS_SWARM_INTERNALS)
 

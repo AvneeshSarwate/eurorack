@@ -31,6 +31,7 @@
 
 #include "plaits/dsp/chords/chord_bank.h"
 #include "plaits/dsp/engine/engine.h"
+#include "plaits/dsp/engine/internals/chord.h"
 #include "plaits/dsp/oscillator/string_synth_oscillator.h"
 #include "plaits/dsp/oscillator/wavetable_oscillator.h"
 

@@ -29,6 +29,7 @@
 #include "plaits/dsp/engine/swarm_engine.h"
 
 #include <algorithm>
+#include <cmath>
 
 namespace plaits {
 
@@ -56,11 +57,16 @@ void SwarmEngine::Render(
   const float f0 = NoteToFrequency(parameters.note);
   const float control_rate = static_cast<float>(size);
   const float density = NoteToFrequency(parameters.timbre * 120.0f) * \
-      0.025f * control_rate;
-  const float spread = parameters.harmonics * parameters.harmonics * \
-      parameters.harmonics;
-  float size_ratio = 0.25f * SemitonesToRatio(
-      (1.0f - parameters.morph) * 84.0f);
+      0.025f * PLAITS_INTERNAL(parameters.internal, SW_GRAIN_RATE) * \
+      control_rate;
+  const float h = parameters.harmonics;
+  const float spread_curve = PLAITS_INTERNAL(
+      parameters.internal, SW_SPREAD_CURVE);
+  const float spread = spread_curve == 3.0f ? h * h * h : powf(h, spread_curve);
+  float size_ratio = PLAITS_INTERNAL(parameters.internal, SW_GRAIN_SIZE) * \
+      SemitonesToRatio((1.0f - parameters.morph) * 84.0f);
+  const float size_stagger = PLAITS_INTERNAL(
+      parameters.internal, SW_SIZE_STAGGER);
   
   const bool burst_mode = !(parameters.trigger & TRIGGER_UNPATCHED);
   const bool start_burst = parameters.trigger & TRIGGER_RISING_EDGE;
@@ -69,6 +75,7 @@ void SwarmEngine::Render(
   fill(&aux[0], &aux[size], 0.0f);
   
   for (int i = 0; i < kNumSwarmVoices; ++i) {
+    PLAITS_SET_INTERNAL(swarm_voice_[i], parameters.internal);
     swarm_voice_[i].Render(
         f0,
         density,
@@ -79,7 +86,7 @@ void SwarmEngine::Render(
         out,
         aux,
         size);
-    size_ratio *= 0.97f;
+    size_ratio *= size_stagger;
   }
 }
 

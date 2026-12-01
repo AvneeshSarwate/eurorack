@@ -35,6 +35,8 @@
 #include "stmlib/dsp/parameter_interpolator.h"
 #include "stmlib/dsp/polyblep.h"
 
+#include "plaits/dsp/engine/internals/chiptune.h"
+
 #include <algorithm>
 
 namespace plaits {
@@ -53,16 +55,30 @@ class SuperSquareOscillator {
     master_frequency_ = 0.0f;
     slave_frequency_ = 0.01f;
   }
+
+  // The state of an oscillator that was never initialized (all zero), which
+  // the firmware leaves in its last chord voice.
+  void Clear() {
+    master_phase_ = 0.0f;
+    slave_phase_ = 0.0f;
+    next_sample_ = 0.0f;
+    high_ = false;
+    master_frequency_ = 0.0f;
+    slave_frequency_ = 0.0f;
+  }
   
   void Render(
       float frequency,
       float shape,
       float* out,
       size_t size) {
+    const float pw = PLAITS_INTERNAL(internal_, CT_PULSE_WIDTH);
+    const float low = PLAITS_INTERNAL(internal_, CT_PWM_LOW);
+    const float sweep = PLAITS_INTERNAL(internal_, CT_SYNC_SWEEP);
     float master_frequency = frequency;
     frequency *= shape < 0.5f
-        ? (0.51f + 0.98f * shape)
-        : 1.0f + 16.0f * (shape - 0.5f) * (shape - 0.5f);
+        ? (low + (2.0f - 2.0f * low) * shape)
+        : 1.0f + sweep * (shape - 0.5f) * (shape - 0.5f);
 
     if (master_frequency >= kMaxFrequency) {
       master_frequency = kMaxFrequency;
@@ -101,10 +117,10 @@ class SuperSquareOscillator {
           slave_phase_at_reset -= 1.0f;
           transition_during_reset = true;
         }
-        if (!high_ && slave_phase_at_reset >= 0.5f) {
+        if (!high_ && slave_phase_at_reset >= pw) {
           transition_during_reset = true;
         }
-        float value = slave_phase_at_reset < 0.5f ? 0.0f : 1.0f;
+        float value = slave_phase_at_reset < pw ? 0.0f : 1.0f;
         this_sample -= value * stmlib::ThisBlepSample(reset_time);
         next_sample -= value * stmlib::NextBlepSample(reset_time);
       }
@@ -112,10 +128,10 @@ class SuperSquareOscillator {
       slave_phase_ += slave_frequency;
       while (transition_during_reset || !reset) {
         if (!high_) {
-          if (slave_phase_ < 0.5f) {
+          if (slave_phase_ < pw) {
             break;
           }
-          float t = (slave_phase_ - 0.5f) / slave_frequency;
+          float t = (slave_phase_ - pw) / slave_frequency;
           this_sample += stmlib::ThisBlepSample(t);
           next_sample += stmlib::NextBlepSample(t);
           high_ = true;
@@ -138,7 +154,7 @@ class SuperSquareOscillator {
         high_ = false;
       }
     
-      next_sample += slave_phase_ < 0.5f ? 0.0f : 1.0f;
+      next_sample += slave_phase_ < pw ? 0.0f : 1.0f;
       *out++ = 2.0f * this_sample - 1.0f;
     }
     
@@ -146,6 +162,8 @@ class SuperSquareOscillator {
   }
 
  private:
+  PLAITS_INTERNAL_MEMBER
+
   // Oscillator state.
   float master_phase_;
   float slave_phase_;

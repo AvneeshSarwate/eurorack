@@ -37,6 +37,7 @@
 #define PLAITS_DSP_ENGINE_WAVE_TERRAIN_ENGINE_H_
 
 #include "plaits/dsp/engine/engine.h"
+#include "plaits/dsp/engine/internals/wave_terrain.h"
 #include "plaits/dsp/oscillator/sine_oscillator.h"
 
 namespace plaits {
@@ -63,6 +64,11 @@ class WaveTerrainEngine : public Engine {
   FastSineOscillator path_;
   float offset_;
   float terrain_;
+
+  // Per-block values of the terrain-shape internals.
+  float warp_;
+  float softness_;
+  float sine_offset_;
   
   float* temp_buffer_;
   const int8_t* user_terrain_;

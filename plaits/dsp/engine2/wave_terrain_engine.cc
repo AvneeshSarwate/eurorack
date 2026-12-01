@@ -128,38 +128,43 @@ inline float Squash(float x, float a) {
 inline float WaveTerrainEngine::Terrain(float x, float y, int terrain_index) {
   // The Sine function only works for a positive argument.
   // Thus, all calls to Sine include a positive offset of the argument!
-  const float k = 4.0f;
+  // (k is raised when the warp or softness internals widen the excursion.)
+  const float k = sine_offset_;
+  const float w = warp_;
+  const float s = softness_;
   switch (terrain_index) {
     case 0:
       {
-        return (Squash(Sine(k + x * 1.273f), 2.0f) - \
-            Sine(k + y * (x + 1.571f) * 0.637f)) * 0.57f;
+        return (Squash(Sine(k + x * 1.273f * w), 2.0f) - \
+            Sine(k + y * (x + 1.571f) * 0.637f * w)) * 0.57f;
       }
       break;
     case 1:
       {
         const float xy = x * y;
-        return Sine(k + Sine(k + (x + y) * 0.637f) / (0.2f + xy * xy) * 0.159f);
+        return Sine(k + Sine(k + (x + y) * 0.637f * w) / \
+            (0.2f * s + xy * xy) * 0.159f);
       }
       break;
     case 2:
       {
         const float xy = x * y;
-        return Sine(k + Sine(k + 2.387f * xy) / (0.350f + xy * xy) * 0.159f);
+        return Sine(k + Sine(k + 2.387f * xy * w) / \
+            (0.350f * s + xy * xy) * 0.159f);
       }
       break;
     case 3:
       {
         const float xy = x * y;
         const float xys = (x - 0.25f) * (y + 0.25f);
-        return Sine(k + xy / (2.0f + fabsf(5.0f * xys)) * 6.366f);
+        return Sine(k + xy / (2.0f * s + fabsf(5.0f * xys)) * 6.366f * w);
       }
       break;
     case 4:
       {
         return Sine(
-          0.159f / (0.170f + fabsf(y - 0.25f)) + \
-          0.477f / (0.350f + fabsf((x + 0.5f) * (y + 1.5f))) + k);
+          (0.159f / (0.170f * s + fabsf(y - 0.25f)) + \
+          0.477f / (0.350f * s + fabsf((x + 0.5f) * (y + 1.5f)))) * w + k);
       }
       break;
     case 5:
@@ -189,17 +194,34 @@ void WaveTerrainEngine::Render(
   float* path_x = &temp_buffer_[0];
   float* path_y = &temp_buffer_[kOversampling * size];
   
+  warp_ = PLAITS_INTERNAL(parameters.internal, WT_WARP);
+  softness_ = PLAITS_INTERNAL(parameters.internal, WT_SOFTNESS);
+  // Warp up to 4x and softness down to 0.25x take the Sine arguments up to
+  // about +/-13; the firmware's offset of 4 covers its own range.
+  sine_offset_ = warp_ <= 1.0f && softness_ >= 1.0f ? 4.0f : 16.0f;
+  const float offset_span = PLAITS_INTERNAL(
+      parameters.internal, WT_OFFSET_SPAN);
+  const float aux_depth = PLAITS_INTERNAL(parameters.internal, WT_AUX_PM_DEPTH);
+  // Keeps the AUX phase positive (|y + z| stays below about 2.2).
+  const float aux_offset = aux_depth <= 0.5f ? 1.0f : 4.0f;
+
   const float f0 = NoteToFrequency(parameters.note);
-  const float attenuation = max(1.0f - 8.0f * f0, 0.0f);
-  const float radius = 0.1f + 0.9f * parameters.timbre * attenuation * \
-      (2.0f - attenuation);
+  const float attenuation = max(
+      1.0f - PLAITS_INTERNAL(parameters.internal, WT_HF_DAMPING) * f0, 0.0f);
+  // Capped at 1: the wavetable terrains are only defined over [-1, 1].
+  const float radius = min(
+      PLAITS_INTERNAL(parameters.internal, WT_RADIUS_MIN) +
+          PLAITS_INTERNAL(parameters.internal, WT_RADIUS_SPAN) *
+          parameters.timbre * attenuation * (2.0f - attenuation),
+      1.0f);
 
   // Use the "magic sine" algorithm to generate sin and cos functions for the
   // trajectory coordinates.
   path_.RenderQuadrature(
       f0 * kScale, radius, path_x, path_y, size * kOversampling);
   
-  ParameterInterpolator offset(&offset_, 1.9f * parameters.morph - 1.0f, size);
+  ParameterInterpolator offset(
+      &offset_, offset_span * parameters.morph - 1.0f, size);
   int num_terrains = user_terrain_ ? 9 : 8;
   ParameterInterpolator terrain(
       &terrain_,
@@ -228,7 +250,7 @@ void WaveTerrainEngine::Render(
       aux_s += y + z;
     }
     out[i] = kScale * out_s;
-    aux[i] = Sine(1.0f + 0.5f * kScale * aux_s);
+    aux[i] = Sine(aux_offset + aux_depth * kScale * aux_s);
   }
 }
 

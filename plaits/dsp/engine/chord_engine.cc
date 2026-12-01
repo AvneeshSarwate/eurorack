@@ -107,14 +107,17 @@ void ChordEngine::Render(
     float* aux,
     size_t size,
     bool* already_enveloped) {
-  ONE_POLE(morph_lp_, parameters.morph, 0.1f);
-  ONE_POLE(timbre_lp_, parameters.timbre, 0.1f);
+  const float response = PLAITS_INTERNAL(parameters.internal, CH_KNOB_RESPONSE);
+  ONE_POLE(morph_lp_, parameters.morph, response);
+  ONE_POLE(timbre_lp_, parameters.timbre, response);
 
   chords_.set_chord(parameters.harmonics);
 
   float harmonics[kChordNumHarmonics * 2 + 2];
   float note_amplitudes[kChordNumVoices];
-  float registration = max(1.0f - morph_lp_ * 2.15f, 0.0f);
+  const float organ_sweep = PLAITS_INTERNAL(
+      parameters.internal, CH_ORGAN_SWEEP);
+  float registration = max(1.0f - morph_lp_ * organ_sweep, 0.0f);
   
   ComputeRegistration(registration, harmonics);
   harmonics[kChordNumHarmonics * 2] = 0.0f;
@@ -129,10 +132,22 @@ void ChordEngine::Render(
   fill(&aux[0], &aux[size], 0.0f);
   
   const float f0 = NoteToFrequency(parameters.note) * 0.998f;
-  const float waveform = max((morph_lp_ - 0.535f) * 2.15f, 0.0f);
+  // Capped at 1, the end of the 15-wave table (the firmware peaks at 0.9998).
+  const float waveform = min(max(
+      (morph_lp_ - PLAITS_INTERNAL(parameters.internal, CH_WT_SCAN_START)) *
+          PLAITS_INTERNAL(parameters.internal, CH_WT_SCAN_SPAN), 0.0f), 1.0f);
+  const float fade_slope = PLAITS_INTERNAL(parameters.internal, CH_FADE_SLOPE);
+  const float fade_shift = PLAITS_INTERNAL(parameters.internal, CH_FADE_SHIFT);
+  const float fade_stagger = PLAITS_INTERNAL(
+      parameters.internal, CH_FADE_STAGGER) - 1.0f;
+  const float layer_detune = PLAITS_INTERNAL(
+      parameters.internal, CH_LAYER_DETUNE);
+  const float aux_gain = PLAITS_INTERNAL(parameters.internal, CH_ROOT_AUX_GAIN);
   
   for (int note = 0; note < kChordNumVoices; ++note) {
-    float wavetable_amount = 50.0f * (morph_lp_ - fade_point[note]);
+    const float fade_point_note = fade_point[note] + fade_shift + \
+        (fade_point[note] - 0.51f) * fade_stagger;
+    float wavetable_amount = fade_slope * (morph_lp_ - fade_point_note);
     CONSTRAIN(wavetable_amount, 0.0f, 1.0f);
 
     float divide_down_amount = 1.0f - wavetable_amount;
@@ -145,7 +160,7 @@ void ChordEngine::Render(
     
     if (wavetable_amount) {
       wavetable_voice_[note].Render(
-          note_f0 * 1.004f,
+          note_f0 * layer_detune,
           note_amplitudes[note] * wavetable_amount,
           waveform,
           wavetable,
@@ -165,7 +180,7 @@ void ChordEngine::Render(
   
   for (size_t i = 0; i < size; ++i) {
     out[i] += aux[i];
-    aux[i] *= 3.0f;
+    aux[i] *= aux_gain;
   }
 }
 
