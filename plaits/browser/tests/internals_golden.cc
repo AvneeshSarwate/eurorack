@@ -13,6 +13,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include <new>
 #include <vector>
 
 #include "plaits/dsp/voice.h"
@@ -32,7 +33,9 @@ const int kEngines = 24;
 const float kRate = 48000.0f;
 const size_t kBlock = plaits::kBlockSize;
 
-plaits::Voice voice;
+// Every render gets a zeroed Voice and buffer: some engines read state that
+// Voice::Init leaves alone, which would otherwise leak between renders.
+alignas(16) char voice_memory[sizeof(plaits::Voice)];
 char buffer[16384];
 
 struct Macro { float h, t, m; };
@@ -44,6 +47,9 @@ const float kNotes[] = {40.0f, 64.0f};
 
 // Renders every scenario of one engine, appending interleaved out/aux.
 void RenderEngine(int engine, const float* internal, std::vector<float>* out) {
+  memset(voice_memory, 0, sizeof(voice_memory));
+  memset(buffer, 0, sizeof(buffer));
+  plaits::Voice& voice = *new (voice_memory) plaits::Voice();
   stmlib::BufferAllocator allocator(buffer, sizeof(buffer));
   voice.Init(&allocator);
   auto run = [&](bool strike, float note, float seconds, bool sweep, Macro macro) {

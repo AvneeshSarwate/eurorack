@@ -22,7 +22,7 @@ build() {  # <tree> <out>
     "$repo_root/plaits/browser/tests/internals_golden.cc" -o "$2")
 }
 
-golden="$work/golden-$base.bin"
+golden="$work/golden-$base-$(shasum "$repo_root/plaits/browser/tests/internals_golden.cc" | cut -c1-8).bin"
 if [[ ! -f "$golden" ]]; then
   tree="$work/base-$base"
   if [[ ! -d "$tree" ]]; then
