@@ -91,13 +91,22 @@ class ChannelPostProcessor {
       float low_pass_gate_frequency,
       float low_pass_gate_hf_bleed,
       float* in,
+#ifdef PLAITS_PORTABLE
+      float* out,
+#else
       short* out,
+#endif  // PLAITS_PORTABLE
       size_t size,
       size_t stride) {
     if (gain < 0.0f) {
       limiter_.Process(-gain, in, size);
     }
+#ifdef PLAITS_PORTABLE
+    // Float output in [-1, 1] with the same polarity as the module's jacks.
+    const float post_gain = (gain < 0.0f ? 1.0f : gain);
+#else
     const float post_gain = (gain < 0.0f ? 1.0f : gain) * -32767.0f;
+#endif  // PLAITS_PORTABLE
     if (!bypass_lpg) {
       lpg_.Process(
           post_gain * low_pass_gate_gain,
@@ -109,7 +118,11 @@ class ChannelPostProcessor {
           stride);
     } else {
       while (size--) {
+#ifdef PLAITS_PORTABLE
+        *out = *in++ * post_gain;
+#else
         *out = stmlib::Clip16(1 + static_cast<int32_t>(*in++ * post_gain));
+#endif  // PLAITS_PORTABLE
         out += stride;
       }
     }
@@ -151,6 +164,14 @@ struct Modulations {
   bool morph_patched;
   bool trigger_patched;
   bool level_patched;
+
+#ifdef PLAITS_PORTABLE
+  // Browser port: the host computes accent itself and decides whether the
+  // low-pass gate runs, independently of which jacks count as "patched".
+  // accent_override < 0 keeps the hardware behaviour.
+  float accent_override;
+  bool lpg_bypass_override;
+#endif  // PLAITS_PORTABLE
 };
 
 // char (*__foo)[sizeof(HiHatEngine)] = 1;
@@ -161,10 +182,17 @@ class Voice {
   Voice() { }
   ~Voice() { }
   
+#ifdef PLAITS_PORTABLE
+  struct Frame {
+    float out;
+    float aux;
+  };
+#else
   struct Frame {
     short out;
     short aux;
   };
+#endif  // PLAITS_PORTABLE
   
   void Init(stmlib::BufferAllocator* allocator);
   void ReloadUserData() {
@@ -176,6 +204,11 @@ class Voice {
       Frame* frames,
       size_t size);
   inline int active_engine() const { return previous_engine_index_; }
+#ifdef PLAITS_PORTABLE
+  // Whether the last Render() skipped the low-pass gate. Some engines decide
+  // this per block (chiptune's arpeggiator brings its own envelope).
+  inline bool lpg_bypassed() const { return lpg_bypassed_; }
+#endif  // PLAITS_PORTABLE
     
  private:
   void ComputeDecayParameters(const Patch& settings);
@@ -240,6 +273,9 @@ class Voice {
   LPGEnvelope lpg_envelope_;
   
   float trigger_delay_line_[kMaxTriggerDelay];
+#ifdef PLAITS_PORTABLE
+  bool lpg_bypassed_ = false;
+#endif  // PLAITS_PORTABLE
   DelayLine<float, kMaxTriggerDelay> trigger_delay_;
   
   ChannelPostProcessor out_post_processor_;

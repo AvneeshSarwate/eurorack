@@ -1,0 +1,26 @@
+{
+  "name": "plaits-browser-ui",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "engine:sync": "node scripts/sync-engine.mjs",
+    "predev": "npm run engine:sync",
+    "dev": "vite",
+    "typecheck": "vue-tsc --noEmit",
+    "test": "vitest run",
+    "build": "npm run engine:sync && vue-tsc --noEmit && vite build",
+    "build:webcomponent": "npm run engine:sync && vue-tsc --noEmit && vite build --config vite.webcomponent.config.ts"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.2.4",
+    "jsdom": "^26.1.0",
+    "typescript": "~5.8.3",
+    "vite": "^6.3.5",
+    "vitest": "^3.2.4",
+    "vue-tsc": "^2.2.12"
+  },
+  "dependencies": {
+    "vue": "^3.5.46"
+  }
+}

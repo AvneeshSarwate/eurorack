@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Plaits</title>
+    <style>
+      :root { color-scheme: light dark; --bg: #b9bbbd; --fg: #17181a; --line: #a9acaf; --inset: #c4c6c8; }
+      @media (prefers-color-scheme: dark) { :root { --bg: #161718; --fg: #d6d8db; --line: #3b3d41; --inset: #1b1c1e; } }
+      body { margin: 0; padding: 16px; background: var(--bg); color: var(--fg); font: 11px/1.35 system-ui, sans-serif; }
+      .host { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; }
+      .host button, .host select { font: inherit; color: inherit; background: var(--inset); border: 1px solid var(--line); border-radius: 3px; padding: 3px 8px; }
+      .host .stat { font-family: ui-monospace, monospace; opacity: 0.75; }
+      .host .err { color: #e8794c; }
+    </style>
+  </head>
+  <body>
+    <div class="host">
+      <button id="audio">Start audio</button>
+      <select id="midi" aria-label="MIDI input"><option value="">MIDI: none</option></select>
+      <span class="stat" id="stat"></span>
+      <span class="err" id="err"></span>
+    </div>
+    <plaits-editor></plaits-editor>
+    <script type="module" src="/src/dev.ts"></script>
+  </body>
+</html>

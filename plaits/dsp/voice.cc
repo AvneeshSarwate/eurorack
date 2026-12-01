@@ -160,6 +160,11 @@ void Voice::Render(
   float compressed_level = 1.3f * modulations.level / (0.3f + fabsf(modulations.level));
   CONSTRAIN(compressed_level, 0.0f, 1.0f);
   p.accent = modulations.level_patched ? compressed_level : 0.8f;
+#ifdef PLAITS_PORTABLE
+  if (modulations.accent_override >= 0.0f) {
+    p.accent = std::min(modulations.accent_override, 1.0f);
+  }
+#endif  // PLAITS_PORTABLE
 
   bool use_internal_envelope = modulations.trigger_patched;
 
@@ -229,6 +234,10 @@ void Voice::Render(
   
   bool lpg_bypass = already_enveloped || \
       (!modulations.level_patched && !modulations.trigger_patched);
+#ifdef PLAITS_PORTABLE
+  lpg_bypass = lpg_bypass || modulations.lpg_bypass_override;
+  lpg_bypassed_ = lpg_bypass;
+#endif  // PLAITS_PORTABLE
   
   // Compute LPG parameters.
   if (!lpg_bypass) {

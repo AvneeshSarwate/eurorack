@@ -1,0 +1,72 @@
+# Plaits browser engine
+
+A headless, polyphonic MIDI/MPE synth built around Mutable Instruments Plaits
+(`plaits::Voice`), compiled to WebAssembly and run in an AudioWorklet. The
+layout mirrors the six-sines browser port: a C ABI, an Emscripten module, a
+worklet, a small JS facade, and a separate webcomponent editor in `ui/`.
+
+## Engine
+
+- 16 voices of `plaits::Voice` at its native 48 kHz, resampled to the host rate
+  (Kaiser windowed sinc, passthrough at 48 kHz).
+- All 24 engines; one engine per instance (every note plays the selected engine).
+- Strike/drone note modes, vactrol/clean/off low-pass gate, poly/mono/legato with glide.
+- 3 envelopes (slopes; hold/trigger/loop), 2 LFOs (tempo sync, retrigger, skew, fade, S&H).
+- 12 sources × 9 targets mod matrix: Amp, Env 2, Env 3, LFO 1/2, velocity, key,
+  random, bend, pressure, slide, mod wheel → pitch, harmonics, timbre, morph,
+  level, out/aux, accent, LPG colour, LPG decay.
+- MIDI 1 input in MPE (channel 1 master, 2–16 members) or standard mode; CLAP-style
+  note events, note expressions (tuning, brightness, pressure) and per-note
+  parameter offsets.
+
+Plaits sources are patched under `PLAITS_PORTABLE` only (float output, accent and
+LPG-bypass overrides); the firmware build is unchanged.
+
+## Build
+
+Requires Emscripten (`em++`) and clang. Node is used for the smoke tests.
+
+```sh
+plaits/browser/build.sh
+```
+
+This runs the native engine test, builds `plaits.js`/`plaits.wasm`, checks the
+Wasm directly from Node (every engine sounds and frees its voice; CPU headroom),
+writes `plaits-params.json`, and packages everything into
+`build/plaits-browser/package`.
+
+AudioWorklet check in headless Chromium (Playwright):
+
+```sh
+node plaits/browser/web/browser-smoke.mjs build/plaits-browser/package [path/to/playwright]
+```
+
+## JS API
+
+```js
+import { PlaitsNode, PlaitsEventType } from "./plaits-node.js";
+
+const synth = await PlaitsNode.create(audioContext, { state: { values: { 0: 21 } } });
+synth.connect(audioContext.destination);
+synth.midi1([0x90, 48, 100]);
+synth.setParameters([{ id: 2, value: 0.7 }]);
+```
+
+Parameter ids: globals 0–20, envelopes `100 + 16·env + field`, LFOs
+`200 + 16·lfo + field`, matrix `1000 + 16·target + source`. The full table, with
+ranges and defaults, is `plaits-params.json`.
+
+## Editor
+
+`ui/` holds the `<plaits-editor>` webcomponent (Vue, shadow DOM) and a dev page
+with audio, Web MIDI and computer-keyboard input.
+
+```sh
+cd plaits/browser/ui && npm install
+npm run dev                   # dev page (syncs the engine package first)
+npm run build:webcomponent    # dist-webcomponent/plaits-editor.js
+```
+
+The element edits values only; the host owns audio and persistence. It emits
+`parameters-change` ({changes: [{id, value}]}) and `preset-change` ({state, values}),
+and is hydrated silently with `loadState(state)` and `setParameters(changes)`.

@@ -79,6 +79,26 @@ class LowPassGate {
       out += stride;
     }
   }
+
+#ifdef PLAITS_PORTABLE
+  void Process(
+      float gain,
+      float frequency,
+      float hf_bleed,
+      float* in,
+      float* out,
+      size_t size,
+      size_t stride) {
+    stmlib::ParameterInterpolator gain_modulation(&previous_gain_, gain, size);
+    filter_.set_f_q<stmlib::FREQUENCY_DIRTY>(frequency, 0.4f);
+    while (size--) {
+      const float s = *in++ * gain_modulation.Next();
+      const float lp = filter_.Process<stmlib::FILTER_MODE_LOW_PASS>(s);
+      *out = lp + (s - lp) * hf_bleed;
+      out += stride;
+    }
+  }
+#endif  // PLAITS_PORTABLE
   
  private:
   float previous_gain_;
