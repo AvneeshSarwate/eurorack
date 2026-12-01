@@ -1,20 +1,49 @@
 <script setup lang="ts">
 import { computed, inject } from 'vue'
-import { engineConstants } from '../engines'
-import { P } from '../model'
+import { quantity } from '../format'
+import { FLAG_STEPPED, INTERNAL_TARGET_BASE, P, SLOT_NAMES, engineInternals, slotParam } from '../model'
 import { editorKey } from '../store'
+import Knob from './Knob.vue'
 
 const store = inject(editorKey)!
-const constants = computed(() => engineConstants(store.values[P.engine]))
+const engine = computed(() => store.values[P.engine])
+const internals = computed(() => engineInternals(engine.value))
+// Which slot (if any) points at each internal of this engine.
+const slotOf = computed(() => {
+  const map = new Map<number, number>()
+  SLOT_NAMES.forEach((_, s) => {
+    const k = store.values[slotParam(engine.value, s)]
+    if (k >= 0 && !map.has(k)) map.set(k, s)
+  })
+  return map
+})
+function assign(slot: number, event: Event) {
+  store.set(slotParam(engine.value, slot), Number((event.target as HTMLSelectElement).value))
+}
 </script>
 
 <template>
-  <div class="intlist">
-    <div class="irow head"><span>Constant</span><span>Firmware value</span><span>Range</span></div>
-    <div v-for="c in constants" :key="c.n" class="irow" :title="`${c.what} · ${c.loc}`">
-      <div class="nm">{{ c.n }}</div>
-      <div class="dv">{{ c.v }}</div>
-      <div class="dv">{{ c.range }}</div>
+  <div v-if="internals.length" class="internals">
+    <div class="slots">
+      <label v-for="(letter, s) in SLOT_NAMES" :key="letter" class="slot">
+        <span class="slotname">{{ letter }}</span>
+        <select :value="store.values[slotParam(engine, s)]" :aria-label="`Internal ${letter}`" @change="assign(s, $event)">
+          <option :value="-1">—</option>
+          <option v-for="i in internals" :key="i.k" :value="i.k">{{ i.name }}</option>
+        </select>
+      </label>
+    </div>
+    <div class="igrid">
+      <div v-for="i in internals" :key="`${engine}-${i.k}`" class="icell">
+        <span v-if="slotOf.has(i.k)" class="badge">{{ SLOT_NAMES[slotOf.get(i.k)!] }}</span>
+        <Knob
+          :id="i.id"
+          :name="i.name"
+          :format="quantity(i.unit, (i.info.flags & FLAG_STEPPED) !== 0)"
+          :target="slotOf.has(i.k) ? INTERNAL_TARGET_BASE + slotOf.get(i.k)! : undefined"
+        />
+      </div>
     </div>
   </div>
+  <div v-else class="lbl">—</div>
 </template>

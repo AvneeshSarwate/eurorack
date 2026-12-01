@@ -1,5 +1,5 @@
 {
-  "buildId": "05dc87777809",
+  "buildId": "d208aae326d7",
   "parameters": [
     {
       "id": 0,
@@ -1368,6 +1368,1254 @@
       "maxValue": 1,
       "defaultValue": 0,
       "name": "Mod Wheel > LPG Decay"
+    },
+    {
+      "id": 1144,
+      "flags": 0,
+      "minValue": -1,
+      "maxValue": 1,
+      "defaultValue": 0,
+      "name": "Amp > Internal A"
+    },
+    {
+      "id": 1145,
+      "flags": 0,
+      "minValue": -1,
+      "maxValue": 1,
+      "defaultValue": 0,
+      "name": "Env 2 > Internal A"
+    },
+    {
+      "id": 1146,
+      "flags": 0,
+      "minValue": -1,
+      "maxValue": 1,
+      "defaultValue": 0,
+      "name": "Env 3 > Internal A"
+    },
+    {
+      "id": 1147,
+      "flags": 0,
+      "minValue": -1,
+      "maxValue": 1,
+      "defaultValue": 0,
+      "name": "LFO 1 > Internal A"
+    },
+    {
+      "id": 1148,
+      "flags": 0,
+      "minValue": -1,
+      "maxValue": 1,
+      "defaultValue": 0,
+      "name": "LFO 2 > Internal A"
+    },
+    {
+      "id": 1149,
+      "flags": 0,
+      "minValue": -1,
+      "maxValue": 1,
+      "defaultValue": 0,
+      "name": "Velocity > Internal A"
+    },
+    {
+      "id": 1150,
+      "flags": 0,
+      "minValue": -1,
+      "maxValue": 1,
+      "defaultValue": 0,
+      "name": "Key > Internal A"
+    },
+    {
+      "id": 1151,
+      "flags": 0,
+      "minValue": -1,
+      "maxValue": 1,
+      "defaultValue": 0,
+      "name": "Random > Internal A"
+    },
+    {
+      "id": 1152,
+      "flags": 0,
+      "minValue": -1,
+      "maxValue": 1,
+      "defaultValue": 0,
+      "name": "Bend > Internal A"
+    },
+    {
+      "id": 1153,
+      "flags": 0,
+      "minValue": -1,
+      "maxValue": 1,
+      "defaultValue": 0,
+      "name": "Pressure > Internal A"
+    },
+    {
+      "id": 1154,
+      "flags": 0,
+      "minValue": -1,
+      "maxValue": 1,
+      "defaultValue": 0,
+      "name": "Slide > Internal A"
+    },
+    {
+      "id": 1155,
+      "flags": 0,
+      "minValue": -1,
+      "maxValue": 1,
+      "defaultValue": 0,
+      "name": "Mod Wheel > Internal A"
+    },
+    {
+      "id": 1160,
+      "flags": 0,
+      "minValue": -1,
+      "maxValue": 1,
+      "defaultValue": 0,
+      "name": "Amp > Internal B"
+    },
+    {
+      "id": 1161,
+      "flags": 0,
+      "minValue": -1,
+      "maxValue": 1,
+      "defaultValue": 0,
+      "name": "Env 2 > Internal B"
+    },
+    {
+      "id": 1162,
+      "flags": 0,
+      "minValue": -1,
+      "maxValue": 1,
+      "defaultValue": 0,
+      "name": "Env 3 > Internal B"
+    },
+    {
+      "id": 1163,
+      "flags": 0,
+      "minValue": -1,
+      "maxValue": 1,
+      "defaultValue": 0,
+      "name": "LFO 1 > Internal B"
+    },
+    {
+      "id": 1164,
+      "flags": 0,
+      "minValue": -1,
+      "maxValue": 1,
+      "defaultValue": 0,
+      "name": "LFO 2 > Internal B"
+    },
+    {
+      "id": 1165,
+      "flags": 0,
+      "minValue": -1,
+      "maxValue": 1,
+      "defaultValue": 0,
+      "name": "Velocity > Internal B"
+    },
+    {
+      "id": 1166,
+      "flags": 0,
+      "minValue": -1,
+      "maxValue": 1,
+      "defaultValue": 0,
+      "name": "Key > Internal B"
+    },
+    {
+      "id": 1167,
+      "flags": 0,
+      "minValue": -1,
+      "maxValue": 1,
+      "defaultValue": 0,
+      "name": "Random > Internal B"
+    },
+    {
+      "id": 1168,
+      "flags": 0,
+      "minValue": -1,
+      "maxValue": 1,
+      "defaultValue": 0,
+      "name": "Bend > Internal B"
+    },
+    {
+      "id": 1169,
+      "flags": 0,
+      "minValue": -1,
+      "maxValue": 1,
+      "defaultValue": 0,
+      "name": "Pressure > Internal B"
+    },
+    {
+      "id": 1170,
+      "flags": 0,
+      "minValue": -1,
+      "maxValue": 1,
+      "defaultValue": 0,
+      "name": "Slide > Internal B"
+    },
+    {
+      "id": 1171,
+      "flags": 0,
+      "minValue": -1,
+      "maxValue": 1,
+      "defaultValue": 0,
+      "name": "Mod Wheel > Internal B"
+    },
+    {
+      "id": 1176,
+      "flags": 0,
+      "minValue": -1,
+      "maxValue": 1,
+      "defaultValue": 0,
+      "name": "Amp > Internal C"
+    },
+    {
+      "id": 1177,
+      "flags": 0,
+      "minValue": -1,
+      "maxValue": 1,
+      "defaultValue": 0,
+      "name": "Env 2 > Internal C"
+    },
+    {
+      "id": 1178,
+      "flags": 0,
+      "minValue": -1,
+      "maxValue": 1,
+      "defaultValue": 0,
+      "name": "Env 3 > Internal C"
+    },
+    {
+      "id": 1179,
+      "flags": 0,
+      "minValue": -1,
+      "maxValue": 1,
+      "defaultValue": 0,
+      "name": "LFO 1 > Internal C"
+    },
+    {
+      "id": 1180,
+      "flags": 0,
+      "minValue": -1,
+      "maxValue": 1,
+      "defaultValue": 0,
+      "name": "LFO 2 > Internal C"
+    },
+    {
+      "id": 1181,
+      "flags": 0,
+      "minValue": -1,
+      "maxValue": 1,
+      "defaultValue": 0,
+      "name": "Velocity > Internal C"
+    },
+    {
+      "id": 1182,
+      "flags": 0,
+      "minValue": -1,
+      "maxValue": 1,
+      "defaultValue": 0,
+      "name": "Key > Internal C"
+    },
+    {
+      "id": 1183,
+      "flags": 0,
+      "minValue": -1,
+      "maxValue": 1,
+      "defaultValue": 0,
+      "name": "Random > Internal C"
+    },
+    {
+      "id": 1184,
+      "flags": 0,
+      "minValue": -1,
+      "maxValue": 1,
+      "defaultValue": 0,
+      "name": "Bend > Internal C"
+    },
+    {
+      "id": 1185,
+      "flags": 0,
+      "minValue": -1,
+      "maxValue": 1,
+      "defaultValue": 0,
+      "name": "Pressure > Internal C"
+    },
+    {
+      "id": 1186,
+      "flags": 0,
+      "minValue": -1,
+      "maxValue": 1,
+      "defaultValue": 0,
+      "name": "Slide > Internal C"
+    },
+    {
+      "id": 1187,
+      "flags": 0,
+      "minValue": -1,
+      "maxValue": 1,
+      "defaultValue": 0,
+      "name": "Mod Wheel > Internal C"
+    },
+    {
+      "id": 1192,
+      "flags": 0,
+      "minValue": -1,
+      "maxValue": 1,
+      "defaultValue": 0,
+      "name": "Amp > Internal D"
+    },
+    {
+      "id": 1193,
+      "flags": 0,
+      "minValue": -1,
+      "maxValue": 1,
+      "defaultValue": 0,
+      "name": "Env 2 > Internal D"
+    },
+    {
+      "id": 1194,
+      "flags": 0,
+      "minValue": -1,
+      "maxValue": 1,
+      "defaultValue": 0,
+      "name": "Env 3 > Internal D"
+    },
+    {
+      "id": 1195,
+      "flags": 0,
+      "minValue": -1,
+      "maxValue": 1,
+      "defaultValue": 0,
+      "name": "LFO 1 > Internal D"
+    },
+    {
+      "id": 1196,
+      "flags": 0,
+      "minValue": -1,
+      "maxValue": 1,
+      "defaultValue": 0,
+      "name": "LFO 2 > Internal D"
+    },
+    {
+      "id": 1197,
+      "flags": 0,
+      "minValue": -1,
+      "maxValue": 1,
+      "defaultValue": 0,
+      "name": "Velocity > Internal D"
+    },
+    {
+      "id": 1198,
+      "flags": 0,
+      "minValue": -1,
+      "maxValue": 1,
+      "defaultValue": 0,
+      "name": "Key > Internal D"
+    },
+    {
+      "id": 1199,
+      "flags": 0,
+      "minValue": -1,
+      "maxValue": 1,
+      "defaultValue": 0,
+      "name": "Random > Internal D"
+    },
+    {
+      "id": 1200,
+      "flags": 0,
+      "minValue": -1,
+      "maxValue": 1,
+      "defaultValue": 0,
+      "name": "Bend > Internal D"
+    },
+    {
+      "id": 1201,
+      "flags": 0,
+      "minValue": -1,
+      "maxValue": 1,
+      "defaultValue": 0,
+      "name": "Pressure > Internal D"
+    },
+    {
+      "id": 1202,
+      "flags": 0,
+      "minValue": -1,
+      "maxValue": 1,
+      "defaultValue": 0,
+      "name": "Slide > Internal D"
+    },
+    {
+      "id": 1203,
+      "flags": 0,
+      "minValue": -1,
+      "maxValue": 1,
+      "defaultValue": 0,
+      "name": "Mod Wheel > Internal D"
+    },
+    {
+      "id": 2012,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot A"
+    },
+    {
+      "id": 2013,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot B"
+    },
+    {
+      "id": 2014,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot C"
+    },
+    {
+      "id": 2015,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot D"
+    },
+    {
+      "id": 2028,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot A"
+    },
+    {
+      "id": 2029,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot B"
+    },
+    {
+      "id": 2030,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot C"
+    },
+    {
+      "id": 2031,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot D"
+    },
+    {
+      "id": 2044,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot A"
+    },
+    {
+      "id": 2045,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot B"
+    },
+    {
+      "id": 2046,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot C"
+    },
+    {
+      "id": 2047,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot D"
+    },
+    {
+      "id": 2060,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot A"
+    },
+    {
+      "id": 2061,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot B"
+    },
+    {
+      "id": 2062,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot C"
+    },
+    {
+      "id": 2063,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot D"
+    },
+    {
+      "id": 2076,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot A"
+    },
+    {
+      "id": 2077,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot B"
+    },
+    {
+      "id": 2078,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot C"
+    },
+    {
+      "id": 2079,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot D"
+    },
+    {
+      "id": 2092,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot A"
+    },
+    {
+      "id": 2093,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot B"
+    },
+    {
+      "id": 2094,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot C"
+    },
+    {
+      "id": 2095,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot D"
+    },
+    {
+      "id": 2108,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot A"
+    },
+    {
+      "id": 2109,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot B"
+    },
+    {
+      "id": 2110,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot C"
+    },
+    {
+      "id": 2111,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot D"
+    },
+    {
+      "id": 2124,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot A"
+    },
+    {
+      "id": 2125,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot B"
+    },
+    {
+      "id": 2126,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot C"
+    },
+    {
+      "id": 2127,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot D"
+    },
+    {
+      "id": 2140,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot A"
+    },
+    {
+      "id": 2141,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot B"
+    },
+    {
+      "id": 2142,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot C"
+    },
+    {
+      "id": 2143,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot D"
+    },
+    {
+      "id": 2156,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot A"
+    },
+    {
+      "id": 2157,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot B"
+    },
+    {
+      "id": 2158,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot C"
+    },
+    {
+      "id": 2159,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot D"
+    },
+    {
+      "id": 2172,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot A"
+    },
+    {
+      "id": 2173,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot B"
+    },
+    {
+      "id": 2174,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot C"
+    },
+    {
+      "id": 2175,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot D"
+    },
+    {
+      "id": 2188,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot A"
+    },
+    {
+      "id": 2189,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot B"
+    },
+    {
+      "id": 2190,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot C"
+    },
+    {
+      "id": 2191,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot D"
+    },
+    {
+      "id": 2204,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot A"
+    },
+    {
+      "id": 2205,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot B"
+    },
+    {
+      "id": 2206,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot C"
+    },
+    {
+      "id": 2207,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot D"
+    },
+    {
+      "id": 2220,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot A"
+    },
+    {
+      "id": 2221,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot B"
+    },
+    {
+      "id": 2222,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot C"
+    },
+    {
+      "id": 2223,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot D"
+    },
+    {
+      "id": 2236,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot A"
+    },
+    {
+      "id": 2237,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot B"
+    },
+    {
+      "id": 2238,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot C"
+    },
+    {
+      "id": 2239,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot D"
+    },
+    {
+      "id": 2252,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot A"
+    },
+    {
+      "id": 2253,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot B"
+    },
+    {
+      "id": 2254,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot C"
+    },
+    {
+      "id": 2255,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot D"
+    },
+    {
+      "id": 2268,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot A"
+    },
+    {
+      "id": 2269,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot B"
+    },
+    {
+      "id": 2270,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot C"
+    },
+    {
+      "id": 2271,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot D"
+    },
+    {
+      "id": 2284,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot A"
+    },
+    {
+      "id": 2285,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot B"
+    },
+    {
+      "id": 2286,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot C"
+    },
+    {
+      "id": 2287,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot D"
+    },
+    {
+      "id": 2300,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot A"
+    },
+    {
+      "id": 2301,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot B"
+    },
+    {
+      "id": 2302,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot C"
+    },
+    {
+      "id": 2303,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot D"
+    },
+    {
+      "id": 2316,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot A"
+    },
+    {
+      "id": 2317,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot B"
+    },
+    {
+      "id": 2318,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot C"
+    },
+    {
+      "id": 2319,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot D"
+    },
+    {
+      "id": 2332,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot A"
+    },
+    {
+      "id": 2333,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot B"
+    },
+    {
+      "id": 2334,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot C"
+    },
+    {
+      "id": 2335,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot D"
+    },
+    {
+      "id": 2336,
+      "flags": 4,
+      "minValue": 0.20000000298023224,
+      "maxValue": 5,
+      "defaultValue": 1,
+      "name": "Click Width (ms)"
+    },
+    {
+      "id": 2337,
+      "flags": 0,
+      "minValue": 0.5,
+      "maxValue": 10,
+      "defaultValue": 3,
+      "name": "Click Level"
+    },
+    {
+      "id": 2338,
+      "flags": 4,
+      "minValue": 0.05000000074505806,
+      "maxValue": 2,
+      "defaultValue": 0.20000000298023224,
+      "name": "Click Tail (ms)"
+    },
+    {
+      "id": 2339,
+      "flags": 0,
+      "minValue": 0,
+      "maxValue": 0.30000001192092896,
+      "defaultValue": 0.07999999821186066,
+      "name": "Click Leak"
+    },
+    {
+      "id": 2340,
+      "flags": 4,
+      "minValue": 1,
+      "maxValue": 30,
+      "defaultValue": 6,
+      "name": "Attack FM Time (ms)"
+    },
+    {
+      "id": 2341,
+      "flags": 0,
+      "minValue": 0,
+      "maxValue": 4,
+      "defaultValue": 1.7000000476837158,
+      "name": "Attack FM Depth"
+    },
+    {
+      "id": 2342,
+      "flags": 0,
+      "minValue": 0,
+      "maxValue": 0.30000001192092896,
+      "defaultValue": 0.07999999821186066,
+      "name": "Self FM Depth"
+    },
+    {
+      "id": 2343,
+      "flags": 0,
+      "minValue": 0,
+      "maxValue": 2,
+      "defaultValue": 0.800000011920929,
+      "name": "Retrigger Bump"
+    },
+    {
+      "id": 2344,
+      "flags": 4,
+      "minValue": 300,
+      "maxValue": 5000,
+      "defaultValue": 1500,
+      "name": "Resonance"
+    },
+    {
+      "id": 2345,
+      "flags": 0,
+      "minValue": 0,
+      "maxValue": 1,
+      "defaultValue": 0.5,
+      "name": "Drive Floor"
+    },
+    {
+      "id": 2346,
+      "flags": 0,
+      "minValue": 0,
+      "maxValue": 8,
+      "defaultValue": 3.5,
+      "name": "Aux FM Depth"
+    },
+    {
+      "id": 2347,
+      "flags": 4,
+      "minValue": 1,
+      "maxValue": 30,
+      "defaultValue": 5,
+      "name": "Aux Transient (ms)"
+    },
+    {
+      "id": 2348,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": 0,
+      "name": "Slot A"
+    },
+    {
+      "id": 2349,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": 1,
+      "name": "Slot B"
+    },
+    {
+      "id": 2350,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": 2,
+      "name": "Slot C"
+    },
+    {
+      "id": 2351,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": 3,
+      "name": "Slot D"
+    },
+    {
+      "id": 2364,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot A"
+    },
+    {
+      "id": 2365,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot B"
+    },
+    {
+      "id": 2366,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot C"
+    },
+    {
+      "id": 2367,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot D"
+    },
+    {
+      "id": 2380,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot A"
+    },
+    {
+      "id": 2381,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot B"
+    },
+    {
+      "id": 2382,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot C"
+    },
+    {
+      "id": 2383,
+      "flags": 1,
+      "minValue": -1,
+      "maxValue": 11,
+      "defaultValue": -1,
+      "name": "Slot D"
     }
   ]
 }

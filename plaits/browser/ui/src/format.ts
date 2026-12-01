@@ -32,3 +32,13 @@ export const hz = (v: number) => `${v < 10 ? v.toFixed(2) : v.toFixed(1)} Hz`
 export const degrees = (v: number) => `${Math.round(v * 360)}°`
 export const outAux = (v: number) =>
   Math.abs(v) < 0.005 ? 'Both' : v < 0 ? `Out ${Math.round(-v * 100)}` : `Aux ${Math.round(v * 100)}`
+
+/** Plain value with three significant figures and an optional unit. */
+export function quantity(unit: string, stepped = false) {
+  return (v: number) => {
+    const a = Math.abs(v)
+    const text = stepped ? v.toFixed(0)
+      : a >= 100 ? v.toFixed(0) : a >= 10 ? v.toFixed(1) : a >= 1 ? v.toFixed(2) : v.toFixed(3)
+    return unit ? `${text} ${unit}` : text
+  }
+}

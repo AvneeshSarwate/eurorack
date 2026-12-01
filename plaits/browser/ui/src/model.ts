@@ -75,6 +75,10 @@ export const LFO = {
   division: 8,
 } as const
 
+export const FLAG_STEPPED = 1
+export const FLAG_PER_NOTE = 2
+export const FLAG_LOG = 4
+
 export const envParam = (env: number, field: number) => 100 + 16 * env + field
 export const lfoParam = (lfo: number, field: number) => 200 + 16 * lfo + field
 export const matrixParam = (target: number, source: number) => 1000 + 16 * target + source
@@ -104,7 +108,37 @@ export const TARGETS = [
   { name: 'Accent' },
   { name: 'LPG Colour' },
   { name: 'LPG Decay' },
+  { name: 'Internal A', slot: 0 },
+  { name: 'Internal B', slot: 1 },
+  { name: 'Internal C', slot: 2 },
+  { name: 'Internal D', slot: 3 },
 ] as const
+
+// Engine internals: 2000 + 16 * engine + k (k < 12), slots A..D at k = 12..15.
+export const SLOT_NAMES = ['A', 'B', 'C', 'D'] as const
+export const internalParam = (engine: number, k: number) => 2000 + 16 * engine + k
+export const slotParam = (engine: number, slot: number) => internalParam(engine, 12 + slot)
+export const INTERNAL_TARGET_BASE = 9
+
+export interface EngineInternal {
+  k: number
+  id: number
+  name: string
+  unit: string
+  info: ParameterInfo
+}
+
+/** The internals an engine exposes, with "Name (unit)" split apart. */
+export function engineInternals(engine: number): EngineInternal[] {
+  const out: EngineInternal[] = []
+  for (let k = 0; k < 12; k++) {
+    const info = parameterById.get(internalParam(engine, k))
+    if (!info) continue
+    const m = /^(.*?)(?: \((.+)\))?$/.exec(info.name)!
+    out.push({ k, id: info.id, name: m[1], unit: m[2] ?? '', info })
+  }
+  return out
+}
 
 export const LFO_DIVISIONS = ['1/32', '1/16T', '1/16', '1/8T', '1/8', '1/4T', '1/4', '1/2', '1 bar', '2 bar', '4 bar']
 export const LFO_SHAPES = ['Sine', 'Triangle', 'Saw', 'Square', 'Random']

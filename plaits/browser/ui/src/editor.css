@@ -125,8 +125,11 @@ table.mx { border-collapse: separate; border-spacing: 2px; }
 select { background: var(--inset); border: 1px solid var(--line); border-radius: 3px; padding: 2px 4px; }
 .num { width: 52px; background: var(--inset); border: 1px solid var(--line); border-radius: 3px; padding: 1px 4px; font-family: var(--mono); }
 
-.intlist { display: flex; flex-direction: column; gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 3px; overflow: hidden; }
-.irow { display: grid; grid-template-columns: minmax(180px, 1.4fr) minmax(120px, 1fr) minmax(120px, 1fr); gap: 10px; align-items: center; background: var(--device); padding: 6px 8px; }
-.irow.head { background: var(--panel); font-size: 9px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
-.irow .nm { font-weight: 600; }
-.irow .dv { font-family: var(--mono); font-size: 9.5px; color: var(--muted); word-break: break-word; }
+.internals { display: flex; flex-direction: column; gap: 12px; }
+.slots { display: flex; gap: 10px; flex-wrap: wrap; }
+.slot { display: inline-flex; align-items: center; gap: 4px; }
+.slotname, .badge { font-family: var(--mono); font-size: 10px; font-weight: 700; color: var(--accent-ink); background: var(--mod); border-radius: 2px; padding: 0 4px; }
+.igrid { display: grid; grid-template-columns: repeat(6, 74px); gap: 12px 8px; }
+.icell { position: relative; display: flex; justify-content: center; }
+.icell .badge { position: absolute; top: 0; right: 2px; }
+.icell .knob .kname { min-height: 2.6em; line-height: 1.25; }

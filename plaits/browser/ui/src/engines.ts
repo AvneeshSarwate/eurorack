@@ -1,5 +1,4 @@
-// Engine names, macro labels and the hardcoded-constant reference per engine.
-import internals from './data/engine-internals.json'
+// Engine names and macro labels.
 
 export interface EngineMeta {
   short: string
@@ -7,14 +6,6 @@ export interface EngineMeta {
   harmonics: string
   timbre: string
   morph: string
-}
-
-export interface EngineConstant {
-  n: string
-  loc: string
-  v: string
-  what: string
-  range: string
 }
 
 export const ENGINES: EngineMeta[] = [
@@ -50,10 +41,3 @@ export const BANKS = [
   { label: 'Perc', engines: [16, 17, 18, 19, 20, 21, 22, 23] },
   { label: 'FW 1.2', engines: [0, 1, 2, 3, 4, 5, 6, 7] },
 ]
-
-const table = internals as Record<string, { name: string; hidden: EngineConstant[] }>
-
-export function engineConstants(engine: number): EngineConstant[] {
-  const key = engine >= 2 && engine <= 4 ? '2–4' : String(engine)
-  return table[key]?.hidden ?? []
-}

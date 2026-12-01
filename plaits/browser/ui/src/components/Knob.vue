@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, inject } from 'vue'
 import { A0, A1, arc, polar } from '../format'
-import { parameterById } from '../model'
+import { FLAG_LOG, FLAG_STEPPED, parameterById } from '../model'
 import { editorKey } from '../store'
 
 const props = defineProps<{
@@ -19,18 +19,19 @@ const props = defineProps<{
 const store = inject(editorKey)!
 const p = computed(() => parameterById.get(props.id)!)
 const value = computed(() => store.values[props.id])
+const curve = computed(() => props.curve ?? (p.value.flags & FLAG_LOG ? 'log' : undefined))
 
 function toU(v: number): number {
   const { minValue: min, maxValue: max } = p.value
-  if (props.curve === 'pow') return Math.cbrt(Math.max(0, (v - min) / (max - min)))
-  if (props.curve === 'log') return Math.log(v / min) / Math.log(max / min)
+  if (curve.value === 'pow') return Math.cbrt(Math.max(0, (v - min) / (max - min)))
+  if (curve.value === 'log') return Math.log(v / min) / Math.log(max / min)
   return (v - min) / (max - min)
 }
 function fromU(u: number): number {
   const { minValue: min, maxValue: max } = p.value
   u = Math.min(1, Math.max(0, u))
-  if (props.curve === 'pow') return min + (max - min) * u * u * u
-  if (props.curve === 'log') return min * Math.pow(max / min, u)
+  if (curve.value === 'pow') return min + (max - min) * u * u * u
+  if (curve.value === 'log') return min * Math.pow(max / min, u)
   return min + (max - min) * u
 }
 
@@ -57,7 +58,7 @@ const paths = computed(() => {
 let startY: number | null = null
 function nudge(du: number) {
   let next = fromU(toU(value.value) + du)
-  if (p.value.flags & 1) {
+  if (p.value.flags & FLAG_STEPPED) {
     // Stepped knobs move at least one step per gesture tick.
     const dir = Math.sign(du)
     if (dir && Math.round(next) === value.value && Math.abs(du) > 0.004) next = value.value + dir

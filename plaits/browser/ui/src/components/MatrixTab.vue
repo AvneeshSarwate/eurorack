@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, inject } from 'vue'
 import { bip, pct } from '../format'
-import { P, SOURCES, TARGETS, matrixParam } from '../model'
+import { P, SOURCES, TARGETS, engineInternals, matrixParam, slotParam } from '../model'
 import { editorKey } from '../store'
 import Knob from './Knob.vue'
 
@@ -14,6 +14,13 @@ const groups = computed(() => {
     else out.push({ name: s.group, span: 1 })
   }
   return out
+})
+
+// Internal A..D rows show what their slot drives on the current engine.
+const slotLabels = computed(() => {
+  const engine = store.values[P.engine]
+  const internals = engineInternals(engine)
+  return [0, 1, 2, 3].map((s) => internals.find((i) => i.k === store.values[slotParam(engine, s)])?.name ?? '—')
 })
 
 const amount = (t: number, s: number) => Math.round(store.values[matrixParam(t, s)] * 100)
@@ -53,7 +60,7 @@ function up() {
       </thead>
       <tbody>
         <tr v-for="(target, t) in TARGETS" :key="target.name">
-          <th>{{ target.name }}<span v-if="'unit' in target" class="sub">{{ target.unit }}</span></th>
+          <th>{{ target.name }}<span v-if="'unit' in target" class="sub">{{ target.unit }}</span><span v-else-if="'slot' in target" class="sub">{{ slotLabels[target.slot] }}</span></th>
           <td v-for="(source, s) in SOURCES" :key="source.name">
             <div
               class="cell"
