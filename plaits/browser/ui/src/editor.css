@@ -68,7 +68,11 @@ button, select, input { font: inherit; color: inherit; }
 .engname { background: var(--inset); border-radius: 3px; padding: 6px 8px; }
 .engname b { font-size: 13px; }
 
-.knob { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 62px; user-select: none; touch-action: none; cursor: ns-resize; }
+.knob { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 62px; user-select: none; }
+.knob .dial { cursor: ns-resize; touch-action: none; border-radius: 50%; }
+.knob .dial:focus-visible { outline-offset: -2px; }
+.knob .kval { cursor: text; }
+.knob .kedit { width: 64px; border: 1px solid var(--mod); color: var(--fg); outline: none; user-select: text; }
 .knob.big { width: 86px; }
 .knob svg { display: block; overflow: visible; }
 .knob .kname { font-size: 10px; font-weight: 600; text-align: center; }
@@ -108,7 +112,8 @@ table.mx { border-collapse: separate; border-spacing: 2px; }
 .cell .f.n { right: 50%; background: var(--neg); }
 .cell .t { position: relative; color: var(--fg); }
 .cell.zero .t { color: transparent; }
-.cell:hover { outline: 1px solid var(--muted); }
+.cell:hover, .cell.dragging { outline: 1px solid var(--muted); }
+.cell .cedit { position: absolute; inset: 0; width: 100%; border: 1px solid var(--mod); background: var(--panel); color: var(--fg); font: inherit; text-align: center; padding: 0; outline: none; }
 .cell.on .t { font-weight: 600; }
 .mxfoot { display: flex; gap: 14px; align-items: flex-start; margin-top: 10px; }
 

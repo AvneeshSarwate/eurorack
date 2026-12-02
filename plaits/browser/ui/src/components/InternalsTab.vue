@@ -39,7 +39,7 @@ function assign(slot: number, event: Event) {
         <Knob
           :id="i.id"
           :name="i.name"
-          :format="quantity(i.unit, (i.info.flags & FLAG_STEPPED) !== 0)"
+          :display="quantity(i.unit, (i.info.flags & FLAG_STEPPED) !== 0)"
           :target="slotOf.has(i.k) ? INTERNAL_TARGET_BASE + slotOf.get(i.k)! : undefined"
         />
       </div>

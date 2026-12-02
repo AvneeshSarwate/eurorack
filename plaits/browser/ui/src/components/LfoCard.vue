@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, inject } from 'vue'
-import { degrees, hz, ms, pct } from '../format'
-import { LFO, LFO_DIVISIONS, LFO_SHAPES, lfoParam } from '../model'
+import { degrees, division, hz, ms, pct } from '../format'
+import { LFO, LFO_SHAPES, lfoParam } from '../model'
 import { editorKey } from '../store'
 import Knob from './Knob.vue'
 
@@ -10,7 +10,6 @@ const store = inject(editorKey)!
 const id = (field: number) => lfoParam(props.index, field)
 const synced = computed(() => store.values[id(LFO.sync)] > 0.5)
 const toggle = (field: number) => store.set(id(field), store.values[id(field)] > 0.5 ? 0 : 1)
-const division = (v: number) => LFO_DIVISIONS[v] ?? ''
 const W = 340
 const H = 64
 
@@ -57,12 +56,12 @@ const plot = computed(() => {
       <path class="curve" :d="plot" />
     </svg>
     <div class="row">
-      <Knob v-if="synced" :id="id(LFO.division)" name="Rate" :format="division" />
-      <Knob v-else :id="id(LFO.rate)" name="Rate" curve="log" :format="hz" />
-      <Knob :id="id(LFO.amount)" name="Amount" :format="pct" />
-      <Knob :id="id(LFO.skew)" name="Shape" :format="pct" />
-      <Knob :id="id(LFO.phase)" name="Phase" :format="degrees" />
-      <Knob :id="id(LFO.fadeIn)" name="Fade in" curve="pow" :format="ms" />
+      <Knob v-if="synced" :id="id(LFO.division)" name="Rate" :display="division" />
+      <Knob v-else :id="id(LFO.rate)" name="Rate" curve="log" :display="hz" />
+      <Knob :id="id(LFO.amount)" name="Amount" :display="pct" />
+      <Knob :id="id(LFO.skew)" name="Shape" :display="pct" />
+      <Knob :id="id(LFO.phase)" name="Phase" :display="degrees" />
+      <Knob :id="id(LFO.fadeIn)" name="Fade in" curve="pow" :display="ms" />
     </div>
   </div>
 </template>

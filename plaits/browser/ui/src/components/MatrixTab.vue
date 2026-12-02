@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, inject } from 'vue'
+import { computed, inject, nextTick, ref } from 'vue'
+import { startVerticalDrag } from '../drag'
 import { bip, pct } from '../format'
 import { P, SOURCES, TARGETS, engineInternals, matrixParam, slotParam } from '../model'
 import { editorKey } from '../store'
@@ -27,26 +28,54 @@ const amount = (t: number, s: number) => Math.round(store.values[matrixParam(t, 
 const set = (t: number, s: number, v: number) =>
   store.set(matrixParam(t, s), Math.round(Math.max(-1, Math.min(1, v)) * 100) / 100)
 
-let drag: { t: number; s: number; y: number } | null = null
+// Cells use the same drag as the knobs: full range (-100..+100) over the same
+// travel, measured from the value at the start of the drag.
+const dragging = ref('')
 function down(e: PointerEvent, t: number, s: number) {
-  if (e.button !== 0) return
-  drag = { t, s, y: e.clientY }
-  ;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
+  if (e.button !== 0 || editing.value) return
+  if (e.altKey) {
+    set(t, s, 0)
+    return
+  }
+  const v0 = store.values[matrixParam(t, s)]
+  dragging.value = `${t}:${s}`
+  startVerticalDrag(e, (travel) => set(t, s, v0 + 2 * travel), () => {
+    dragging.value = ''
+  })
+}
+function key(e: KeyboardEvent, t: number, s: number) {
+  const v = store.values[matrixParam(t, s)]
+  const step = e.shiftKey ? 0.01 : 0.05
+  if (e.key === 'ArrowUp' || e.key === 'ArrowRight') set(t, s, v + step)
+  else if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') set(t, s, v - step)
+  else if (e.key === 'Delete' || e.key === 'Backspace') set(t, s, 0)
+  else if (e.key === 'Enter') edit(t, s)
+  else return
   e.preventDefault()
 }
-function move(e: PointerEvent) {
-  if (!drag) return
-  const dy = drag.y - e.clientY
-  drag.y = e.clientY
-  set(drag.t, drag.s, store.values[matrixParam(drag.t, drag.s)] + dy * (e.shiftKey ? 0.001 : 0.008))
+
+// Typed entry, -100..100.
+const editing = ref('')
+const text = ref('')
+async function edit(t: number, s: number) {
+  editing.value = `${t}:${s}`
+  text.value = String(amount(t, s))
+  await nextTick()
+  const input = root.value?.querySelector<HTMLInputElement>('input.cedit')
+  input?.focus()
+  input?.select()
 }
-function up() {
-  drag = null
+function commit(t: number, s: number) {
+  if (editing.value !== `${t}:${s}`) return
+  editing.value = ''
+  const v = Number.parseFloat(text.value.replace(',', '.'))
+  if (Number.isFinite(v)) set(t, s, v / 100)
 }
+const root = ref<HTMLElement>()
 </script>
 
 <template>
-  <div class="mxwrap">
+  <div ref="root" class="mxwrap">
     <table class="mx">
       <thead>
         <tr>
@@ -64,16 +93,32 @@ function up() {
           <td v-for="(source, s) in SOURCES" :key="source.name">
             <div
               class="cell"
-              :class="amount(t, s) === 0 ? 'zero' : 'on'"
+              :class="[amount(t, s) === 0 ? 'zero' : 'on', { dragging: dragging === `${t}:${s}` }]"
               :title="`${source.name} → ${target.name}`"
+              tabindex="0"
+              role="slider"
+              :aria-label="`${source.name} to ${target.name}`"
+              aria-valuemin="-100"
+              aria-valuemax="100"
+              :aria-valuenow="amount(t, s)"
               @pointerdown="down($event, t, s)"
-              @pointermove="move"
-              @pointerup="up"
-              @pointercancel="up"
-              @dblclick="set(t, s, 0)"
+              @dblclick="edit(t, s)"
+              @keydown="key($event, t, s)"
             >
-              <span class="f" :class="amount(t, s) >= 0 ? 'p' : 'n'" :style="{ width: `${Math.abs(amount(t, s)) / 2}%` }"></span>
-              <span class="t">{{ amount(t, s) > 0 ? '+' : '' }}{{ amount(t, s) }}</span>
+              <input
+                v-if="editing === `${t}:${s}`"
+                v-model="text"
+                class="cedit"
+                :aria-label="`${source.name} to ${target.name} amount`"
+                @keydown.enter.prevent.stop="commit(t, s)"
+                @keydown.escape.prevent.stop="editing = ''"
+                @blur="commit(t, s)"
+                @pointerdown.stop
+              />
+              <template v-else>
+                <span class="f" :class="amount(t, s) >= 0 ? 'p' : 'n'" :style="{ width: `${Math.abs(amount(t, s)) / 2}%` }"></span>
+                <span class="t">{{ amount(t, s) > 0 ? '+' : '' }}{{ amount(t, s) }}</span>
+              </template>
             </div>
           </td>
         </tr>
@@ -81,7 +126,7 @@ function up() {
     </table>
   </div>
   <div class="mxfoot">
-    <Knob :id="P.modTime" name="Time" :format="bip" />
-    <Knob :id="P.modAmount" name="Amount" :format="pct" />
+    <Knob :id="P.modTime" name="Time" :display="bip" />
+    <Knob :id="P.modAmount" name="Amount" :display="pct" />
   </div>
 </template>

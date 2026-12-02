@@ -80,6 +80,11 @@ npm run dev                   # dev page (syncs the engine package first)
 npm run build:webcomponent    # dist-webcomponent/plaits-editor.js
 ```
 
+Controls: drag a dial or matrix cell vertically (200 px covers any control's
+full range; Shift for 10× finer), double-click a dial, its value or a cell to type
+a value (units optional: `250 ms`, `1.5 s`, `-6 dB`, `aux 30`, `1/8T`), Option/Alt-click
+or Delete to reset, arrow keys to nudge.
+
 The element edits values only; the host owns audio and persistence. It emits
 `parameters-change` ({changes: [{id, value}]}) and `preset-change` ({state, values}),
 and is hydrated silently with `loadState(state)` and `setParameters(changes)`.

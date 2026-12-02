@@ -22,23 +22,78 @@ export function segmentCurve(u: number, slope: number): number {
   return slope >= 0 ? 1 - Math.pow(1 - u, 1 + 3 * slope) : Math.pow(u, 1 - 3 * slope)
 }
 
-export const pct = (v: number) => `${Math.round(v * 100)}%`
-export const bip = (v: number) => `${v > 0 ? '+' : ''}${Math.round(v * 100)}`
-export const ms = (v: number) => (v < 1000 ? `${v.toFixed(v < 10 ? 1 : 0)} ms` : `${(v / 1000).toFixed(2)} s`)
-export const semis = (v: number) => `${v > 0 ? '+' : ''}${v} st`
-export const cents = (v: number) => `${v > 0 ? '+' : ''}${Math.round(v)} ct`
-export const decibels = (v: number) => (v <= 0 ? '-inf' : `${(20 * Math.log10(v)).toFixed(1)} dB`)
-export const hz = (v: number) => `${v < 10 ? v.toFixed(2) : v.toFixed(1)} Hz`
-export const degrees = (v: number) => `${Math.round(v * 360)}°`
-export const outAux = (v: number) =>
-  Math.abs(v) < 0.005 ? 'Both' : v < 0 ? `Out ${Math.round(-v * 100)}` : `Aux ${Math.round(v * 100)}`
+// ---------------------------------------------------------------- displays
+// Each display formats a parameter value for its knob and parses what the
+// user types into the value box (in the same units, unit text optional).
+
+import { LFO_DIVISIONS } from './model'
+
+export interface Display {
+  format: (value: number) => string
+  parse: (text: string) => number
+}
+
+/** First number in the text; a trailing k multiplies by 1000. */
+function number(text: string): number {
+  const m = /[-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?/i.exec(text.replace(',', '.'))
+  if (!m) return NaN
+  const v = Number(m[0])
+  return /^\s*k/i.test(text.slice(m.index + m[0].length)) ? v * 1000 : v
+}
+
+export const pct: Display = {
+  format: (v) => `${Math.round(v * 100)}%`,
+  parse: (t) => number(t) / 100,
+}
+export const bip: Display = {
+  format: (v) => `${v > 0 ? '+' : ''}${Math.round(v * 100)}`,
+  parse: (t) => number(t) / 100,
+}
+export const ms: Display = {
+  format: (v) => (v < 1000 ? `${v.toFixed(v < 10 ? 1 : 0)} ms` : `${(v / 1000).toFixed(2)} s`),
+  // "250", "250 ms", "1.5 s"
+  parse: (t) => {
+    const unit = t.replace(/[-+\d.,\s]/g, '').toLowerCase()
+    return unit === 's' || unit === 'sec' ? number(t) * 1000 : number(t)
+  },
+}
+export const semis: Display = { format: (v) => `${v > 0 ? '+' : ''}${v} st`, parse: number }
+export const cents: Display = { format: (v) => `${v > 0 ? '+' : ''}${Math.round(v)} ct`, parse: number }
+export const decibels: Display = {
+  format: (v) => (v <= 0 ? '-inf' : `${(20 * Math.log10(v)).toFixed(1)} dB`),
+  parse: (t) => (/inf/i.test(t) ? 0 : Math.pow(10, number(t) / 20)),
+}
+export const hz: Display = { format: (v) => `${v < 10 ? v.toFixed(2) : v.toFixed(1)} Hz`, parse: number }
+export const degrees: Display = { format: (v) => `${Math.round(v * 360)}°`, parse: (t) => number(t) / 360 }
+export const outAux: Display = {
+  format: (v) => (Math.abs(v) < 0.005 ? 'Both' : v < 0 ? `Out ${Math.round(-v * 100)}` : `Aux ${Math.round(v * 100)}`),
+  // "both", "out 30", "aux 30", or a signed -100..100
+  parse: (t) => {
+    if (/both/i.test(t)) return 0
+    const v = Math.abs(number(t)) / 100
+    if (/out/i.test(t)) return -v
+    if (/aux/i.test(t)) return v
+    return number(t) / 100
+  },
+}
+export const division: Display = {
+  format: (v) => LFO_DIVISIONS[v] ?? '',
+  parse: (t) => {
+    const key = t.replace(/\s+/g, '').toLowerCase()
+    const i = LFO_DIVISIONS.findIndex((d) => d.replace(/\s+/g, '').toLowerCase() === key)
+    return i < 0 ? NaN : i
+  },
+}
 
 /** Plain value with three significant figures and an optional unit. */
-export function quantity(unit: string, stepped = false) {
-  return (v: number) => {
-    const a = Math.abs(v)
-    const text = stepped ? v.toFixed(0)
-      : a >= 100 ? v.toFixed(0) : a >= 10 ? v.toFixed(1) : a >= 1 ? v.toFixed(2) : v.toFixed(3)
-    return unit ? `${text} ${unit}` : text
+export function quantity(unit: string, stepped = false): Display {
+  return {
+    format: (v) => {
+      const a = Math.abs(v)
+      const text = stepped ? v.toFixed(0)
+        : a >= 100 ? v.toFixed(0) : a >= 10 ? v.toFixed(1) : a >= 1 ? v.toFixed(2) : v.toFixed(3)
+      return unit ? `${text} ${unit}` : text
+    },
+    parse: number,
   }
 }

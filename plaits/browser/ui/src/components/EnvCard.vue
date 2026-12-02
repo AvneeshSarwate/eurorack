@@ -51,13 +51,13 @@ const plot = computed(() => {
       <path class="curve" :d="plot.path" />
     </svg>
     <div class="row">
-      <Knob :id="id(ENV.attack)" name="Attack" curve="pow" :format="ms" />
-      <Knob :id="id(ENV.decay)" name="Decay" curve="pow" :format="ms" />
-      <Knob :id="id(ENV.sustain)" name="Sustain" :format="pct" />
-      <Knob :id="id(ENV.release)" name="Release" curve="pow" :format="ms" />
-      <Knob :id="id(ENV.attackSlope)" name="A slope" size="small" :format="bip" />
-      <Knob :id="id(ENV.decaySlope)" name="D slope" size="small" :format="bip" />
-      <Knob :id="id(ENV.releaseSlope)" name="R slope" size="small" :format="bip" />
+      <Knob :id="id(ENV.attack)" name="Attack" curve="pow" :display="ms" />
+      <Knob :id="id(ENV.decay)" name="Decay" curve="pow" :display="ms" />
+      <Knob :id="id(ENV.sustain)" name="Sustain" :display="pct" />
+      <Knob :id="id(ENV.release)" name="Release" curve="pow" :display="ms" />
+      <Knob :id="id(ENV.attackSlope)" name="A slope" size="small" :display="bip" />
+      <Knob :id="id(ENV.decaySlope)" name="D slope" size="small" :display="bip" />
+      <Knob :id="id(ENV.releaseSlope)" name="R slope" size="small" :display="bip" />
     </div>
   </div>
 </template>

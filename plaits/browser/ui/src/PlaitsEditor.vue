@@ -74,15 +74,15 @@ function choosePreset(event: Event) {
           </div>
           <div class="engname" :title="meta.description"><b>{{ meta.short }}</b></div>
           <div class="row spread">
-            <Knob :id="P.harmonics" name="Harmonics" :sub="meta.harmonics" size="big" :format="pct" :target="1" />
-            <Knob :id="P.timbre" name="Timbre" :sub="meta.timbre" size="big" :format="pct" :target="2" />
-            <Knob :id="P.morph" name="Morph" :sub="meta.morph" size="big" :format="pct" :target="3" />
+            <Knob :id="P.harmonics" name="Harmonics" :sub="meta.harmonics" size="big" :display="pct" :target="1" />
+            <Knob :id="P.timbre" name="Timbre" :sub="meta.timbre" size="big" :display="pct" :target="2" />
+            <Knob :id="P.morph" name="Morph" :sub="meta.morph" size="big" :display="pct" :target="3" />
           </div>
           <div class="row spread">
-            <Knob :id="P.coarse" name="Coarse" :format="semis" :target="0" :ring-scale="0.5" />
-            <Knob :id="P.fine" name="Fine" :format="cents" />
-            <Knob :id="P.outAux" name="Out ⇄ Aux" :format="outAux" :target="5" :ring-scale="0.5" />
-            <Knob :id="P.level" name="Level" :format="decibels" :target="4" />
+            <Knob :id="P.coarse" name="Coarse" :display="semis" :target="0" :ring-scale="0.5" />
+            <Knob :id="P.fine" name="Fine" :display="cents" />
+            <Knob :id="P.outAux" name="Out ⇄ Aux" :display="outAux" :target="5" :ring-scale="0.5" />
+            <Knob :id="P.level" name="Level" :display="decibels" :target="4" />
           </div>
         </section>
 
@@ -91,14 +91,14 @@ function choosePreset(event: Event) {
           <div class="field"><span class="lbl">Note behaviour</span><Seg :id="P.noteMode" :options="[[0, 'Strike'], [1, 'Drone']]" /></div>
           <div class="field"><span class="lbl">Low-pass gate</span><Seg :id="P.lpgMode" :options="[[0, 'Vactrol'], [1, 'Clean VCA'], [2, 'Off']]" /></div>
           <div class="row">
-            <Knob :id="P.lpgColour" name="Colour" sub="VCF → VCA" :format="pct" :target="7" />
-            <Knob :id="P.lpgDecay" name="Decay" sub="LPG tail" :format="pct" :target="8" />
-            <Knob :id="P.accent" name="Accent" sub="base" :format="pct" :target="6" />
+            <Knob :id="P.lpgColour" name="Colour" sub="VCF → VCA" :display="pct" :target="7" />
+            <Knob :id="P.lpgDecay" name="Decay" sub="LPG tail" :display="pct" :target="8" />
+            <Knob :id="P.accent" name="Accent" sub="base" :display="pct" :target="6" />
           </div>
           <div class="field"><span class="lbl">Voicing</span><Seg :id="P.voiceMode" :options="[[0, 'Poly'], [1, 'Mono'], [2, 'Legato']]" /></div>
           <div class="row">
             <Stepper :id="P.voices" label="Voices" :disabled="!poly" />
-            <Knob :id="P.glide" name="Glide" curve="pow" :format="ms" />
+            <Knob :id="P.glide" name="Glide" curve="pow" :display="ms" />
           </div>
           <div class="row">
             <Stepper :id="P.bendRange" label="Bend range" />
