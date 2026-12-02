@@ -7,8 +7,19 @@ import {
 } from './model'
 
 export interface EditorCallbacks {
-  parameters: (changes: ParameterChange[]) => void
+  /** `gesture`: shared by every report of one drag, fresh for each discrete edit. */
+  parameters: (changes: ParameterChange[], gesture: number) => void
   preset: (state: PlaitsState) => void
+  /** Undo/redo keys pressed inside the editor; the host's history does the work. */
+  history: (action: 'undo' | 'redo') => void
+}
+
+/** What a host history reports, for the optional undo/redo buttons (null hides them). */
+export interface HistoryState {
+  canUndo: boolean
+  canRedo: boolean
+  undoLabel?: string
+  redoLabel?: string
 }
 
 export type EditorStore = ReturnType<typeof createEditorStore>
@@ -19,15 +30,20 @@ export function createEditorStore(callbacks: EditorCallbacks) {
   const presetName = ref('Init')
   const activity = ref(0)
   const tab = ref<'matrix' | 'mod' | 'int'>('matrix')
+  const history = ref<HistoryState | null>(null)
   const pending = new Map<number, number>()
   let flushQueued = false
+  // Gesture ids: a drag holds one open for its length; a discrete edit
+  // outside a drag gets its own on flush.
+  let nextGesture = 1
+  let openGesture: number | null = null
 
   function flush() {
     flushQueued = false
     if (!pending.size) return
     const changes = [...pending].map(([id, value]) => ({ id, value }))
     pending.clear()
-    callbacks.parameters(changes)
+    callbacks.parameters(changes, openGesture ?? nextGesture++)
   }
 
   function replaceValues(next: Record<number, number>) {
@@ -39,6 +55,18 @@ export function createEditorStore(callbacks: EditorCallbacks) {
     presetName,
     activity,
     tab,
+    history,
+    requestHistory: (action: 'undo' | 'redo') => callbacks.history(action),
+
+    /** Start of a continuous edit (a knob or matrix drag): its reports share one gesture id. */
+    beginGesture() {
+      flush()
+      openGesture = nextGesture++
+    },
+    endGesture() {
+      flush()
+      openGesture = null
+    },
 
     get(id: number): number {
       return values[id]

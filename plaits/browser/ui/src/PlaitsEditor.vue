@@ -25,6 +25,19 @@ const subtitle = computed(() => {
 const knownPreset = computed(() => FACTORY_PRESETS.some((p) => p.name === store.presetName.value))
 const tabs = [['matrix', 'Matrix'], ['mod', 'Mod Sources'], ['int', 'Internals']] as const
 
+// Undo/redo keys go to the host's history (the element owns none). Text
+// fields keep their own text undo.
+function historyKey(event: KeyboardEvent) {
+  if (!(event.metaKey || event.ctrlKey) || event.altKey) return
+  const key = event.key.toLowerCase()
+  const action = key === 'z' ? (event.shiftKey ? 'redo' : 'undo') : key === 'y' && event.ctrlKey && !event.metaKey ? 'redo' : null
+  if (!action) return
+  const el = event.target as HTMLElement | null
+  if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable)) return
+  event.preventDefault()
+  store.requestHistory(action)
+}
+
 function choosePreset(event: Event) {
   const chosen = FACTORY_PRESETS[Number((event.target as HTMLSelectElement).value)]
   if (chosen) store.applyPreset(chosen)
@@ -32,7 +45,7 @@ function choosePreset(event: Event) {
 </script>
 
 <template>
-  <div class="scroller">
+  <div class="scroller" @keydown="historyKey">
     <div class="device">
       <div class="titlebar">
         <span class="onoff" aria-hidden="true"></span>
@@ -53,6 +66,14 @@ function choosePreset(event: Event) {
         </span>
         <span class="lbl">MIDI</span>
         <Seg :id="P.midiMode" :options="[[0, 'MPE'], [1, 'Standard']]" />
+        <template v-if="store.history.value">
+          <button class="pill" :disabled="!store.history.value.canUndo" aria-label="Undo"
+            :title="store.history.value.undoLabel ? `Undo ${store.history.value.undoLabel}` : 'Undo'"
+            @click="store.requestHistory('undo')">↶</button>
+          <button class="pill" :disabled="!store.history.value.canRedo" aria-label="Redo"
+            :title="store.history.value.redoLabel ? `Redo ${store.history.value.redoLabel}` : 'Redo'"
+            @click="store.requestHistory('redo')">↷</button>
+        </template>
         <button class="pill" @click="store.applyPreset(FACTORY_PRESETS[0])">Init</button>
       </div>
 

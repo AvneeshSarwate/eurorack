@@ -88,3 +88,16 @@ or Delete to reset, arrow keys to nudge.
 The element edits values only; the host owns audio and persistence. It emits
 `parameters-change` ({changes: [{id, value}]}) and `preset-change` ({state, values}),
 and is hydrated silently with `loadState(state)` and `setParameters(changes)`.
+
+**External undo.** The element keeps no history; a host's can drive it:
+
+- `parameters-change` carries a `gesture` id, the same for every event of one
+  knob or matrix drag and new for each discrete edit. Make one undo step per
+  gesture. Each `preset-change` is a step of its own.
+- Cmd/Ctrl-Z, Shift-Cmd/Ctrl-Z and Ctrl-Y inside the element (outside its text
+  fields) dispatch `history-request` ({action: "undo" | "redo"}) and prevent
+  the key's default, so a page-level shortcut can skip `defaultPrevented` keys.
+- Setting `editor.historyState = {canUndo, canRedo, undoLabel?, redoLabel?}`
+  shows undo/redo buttons in its title bar, which dispatch the same event.
+  `null` (the default) hides them.
+- After an undo, hydrate the element with `loadState()` as for any host change.

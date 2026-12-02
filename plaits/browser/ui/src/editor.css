@@ -47,6 +47,7 @@ button, select, input { font: inherit; color: inherit; }
 .titlebar h1 { font-size: 12px; font-weight: 700; margin: 0; letter-spacing: 0.02em; }
 .titlebar .sp { flex: 1; }
 .pill { border: 1px solid var(--line); background: var(--inset); border-radius: 3px; padding: 2px 7px; cursor: pointer; }
+.pill:disabled { opacity: 0.4; cursor: default; }
 .pill[aria-pressed='true'] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .onoff { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); display: inline-block; }
 .voicedots { display: inline-flex; gap: 3px; }

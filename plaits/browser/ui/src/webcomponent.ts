@@ -4,16 +4,36 @@
 // and undo: user edits arrive as `parameters-change` (individual values) and
 // `preset-change` (whole-patch replacement) events, and the host hydrates the
 // element silently with loadState() / setParameters().
+//
+// Hooking up an external undo history:
+//   - `parameters-change` carries a `gesture` id, the same for every event of
+//     one knob or matrix drag and new for each discrete edit: one gesture is
+//     one undo step. A `preset-change` is always a step of its own.
+//   - Cmd/Ctrl-Z, Shift-Cmd/Ctrl-Z and Ctrl-Y pressed inside the element
+//     (outside its text fields) are not acted on; it dispatches
+//     `history-request` with `{ action: 'undo' | 'redo' }` and prevents the
+//     key's default, so a page-level shortcut can skip it (defaultPrevented).
+//   - Setting `historyState` ({ canUndo, canRedo, undoLabel?, redoLabel? })
+//     shows undo/redo buttons in the title bar that dispatch the same event;
+//     null (the default) hides them.
+//   - After an undo, hydrate the element with loadState() as on any host change.
 import { createApp, h, type App } from 'vue'
 import css from './editor.css?inline'
 import type { ParameterChange, PlaitsState } from './model'
 import PlaitsEditor from './PlaitsEditor.vue'
-import { createEditorStore, editorKey } from './store'
+import { createEditorStore, editorKey, type HistoryState } from './store'
 
 export type { ParameterChange, PlaitsState } from './model'
 
+export type { HistoryState } from './store'
+
 export interface ParametersChangeDetail {
   changes: ParameterChange[]
+  /** Shared by every event of one drag; a new id for each discrete edit. */
+  gesture: number
+}
+export interface HistoryRequestDetail {
+  action: 'undo' | 'redo'
 }
 export interface PresetChangeDetail {
   state: PlaitsState
@@ -23,9 +43,13 @@ export interface PresetChangeDetail {
 export class PlaitsEditorElement extends HTMLElement {
   private app?: App
   private store = createEditorStore({
-    parameters: (changes) =>
+    parameters: (changes, gesture) =>
       this.dispatchEvent(new CustomEvent<ParametersChangeDetail>('parameters-change', {
-        detail: { changes }, bubbles: true, composed: true,
+        detail: { changes, gesture }, bubbles: true, composed: true,
+      })),
+    history: (action) =>
+      this.dispatchEvent(new CustomEvent<HistoryRequestDetail>('history-request', {
+        detail: { action }, bubbles: true, composed: true,
       })),
     preset: (state) =>
       this.dispatchEvent(new CustomEvent<PresetChangeDetail>('preset-change', {
@@ -78,6 +102,14 @@ export class PlaitsEditorElement extends HTMLElement {
     this.store.setParameters(changes)
   }
 
+  /** A host history's availability: shows undo/redo buttons in the title bar; null hides them. */
+  set historyState(state: HistoryState | null) {
+    this.store.history.value = state ? { ...state } : null
+  }
+  get historyState(): HistoryState | null {
+    return this.store.history.value
+  }
+
   /** Number of sounding voices, shown in the title bar. */
   set voiceActivity(count: number) {
     this.store.activity.value = count
@@ -102,5 +134,6 @@ declare global {
   interface HTMLElementEventMap {
     'parameters-change': CustomEvent<ParametersChangeDetail>
     'preset-change': CustomEvent<PresetChangeDetail>
+    'history-request': CustomEvent<HistoryRequestDetail>
   }
 }

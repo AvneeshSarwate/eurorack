@@ -39,8 +39,10 @@ function down(e: PointerEvent, t: number, s: number) {
   }
   const v0 = store.values[matrixParam(t, s)]
   dragging.value = `${t}:${s}`
+  store.beginGesture()
   startVerticalDrag(e, (travel) => set(t, s, v0 + 2 * travel), () => {
     dragging.value = ''
+    store.endGesture()
   })
 }
 function key(e: KeyboardEvent, t: number, s: number) {

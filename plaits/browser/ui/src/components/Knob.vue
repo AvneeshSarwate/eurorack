@@ -68,8 +68,10 @@ function down(e: PointerEvent) {
   }
   const u0 = toU(value.value)
   dragging.value = true
+  store.beginGesture()
   startVerticalDrag(e, (travel) => store.set(props.id, fromU(u0 + travel)), () => {
     dragging.value = false
+    store.endGesture()
   })
 }
 
