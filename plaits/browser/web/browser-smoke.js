@@ -40,7 +40,27 @@ async function render(engine, sampleRate) {
   };
 }
 
+// A scheduled note cleared before it starts must never sound.
+async function clearScheduledCheck() {
+  const sampleRate = 48000;
+  const context = new OfflineAudioContext(2, sampleRate, sampleRate);
+  const synth = await PlaitsNode.create(context);
+  synth.connect(context.destination);
+  await synth.schedule([{ time: 0.5, type: PlaitsEventType.noteOn, key: 60, value: 1 }]);
+  const cleared = await synth.clearScheduled([{ type: PlaitsEventType.allNotesOff }]);
+  if (cleared.dropped !== 1) throw new Error(`clearScheduled dropped ${cleared.dropped}`);
+  await synth.schedule([{ time: 0.1, type: PlaitsEventType.noteOn, key: 48, value: 1 },
+    { time: 0.3, type: PlaitsEventType.noteOff, key: 48 }]);
+  const left = (await context.startRendering()).getChannelData(0);
+  const early = peak(left, Math.round(0.11 * sampleRate), Math.round(0.3 * sampleRate));
+  const late = peak(left, Math.round(0.5 * sampleRate), Math.round(0.55 * sampleRate));
+  const releasedBy = peak(left, Math.round(0.45 * sampleRate), Math.round(0.5 * sampleRate));
+  if (!(early > 1e-3)) throw new Error("note scheduled after clearScheduled did not sound");
+  if (late > releasedBy + 1e-4) throw new Error("cleared note sounded");
+}
+
 async function run() {
+  await clearScheduledCheck();
   const results = [];
   for (const [engine, rate] of [[8, 48000], [21, 44100], [20, 44100], [2, 48000], [15, 44100]]) {
     const r = await render(engine, rate);
