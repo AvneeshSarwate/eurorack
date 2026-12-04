@@ -12,6 +12,7 @@ import { cents, decibels, ms, outAux, pct, semis } from './format'
 import { P } from './model'
 import { FACTORY_PRESETS } from './presets'
 import { editorKey } from './store'
+import { unusedControls } from './usage'
 
 const store = inject(editorKey)!
 const engine = computed(() => store.values[P.engine])
@@ -22,6 +23,9 @@ const subtitle = computed(() => {
   const mode = poly.value ? `${store.values[P.voices]}-voice poly` : store.values[P.voiceMode] === 1 ? 'Mono' : 'Legato'
   return `${mode} · ${meta.value.short}`
 })
+const unused = computed(() => unusedControls(store.values))
+const off = (id: number) => unused.value.params.has(id)
+const why = (id: number) => unused.value.params.get(id)
 const knownPreset = computed(() => FACTORY_PRESETS.some((p) => p.name === store.presetName.value))
 const tabs = [['matrix', 'Matrix'], ['mod', 'Mod Sources'], ['int', 'Internals']] as const
 
@@ -112,14 +116,18 @@ function choosePreset(event: Event) {
           <div class="field"><span class="lbl">Note behaviour</span><Seg :id="P.noteMode" :options="[[0, 'Strike'], [1, 'Drone']]" /></div>
           <div class="field"><span class="lbl">Low-pass gate</span><Seg :id="P.lpgMode" :options="[[0, 'Vactrol'], [1, 'Clean VCA'], [2, 'Off']]" /></div>
           <div class="row">
-            <Knob :id="P.lpgColour" name="Colour" sub="VCF → VCA" :display="pct" :target="7" />
-            <Knob :id="P.lpgDecay" name="Decay" sub="LPG tail" :display="pct" :target="8" />
-            <Knob :id="P.accent" name="Accent" sub="base" :display="pct" :target="6" />
+            <Knob :id="P.lpgColour" name="Colour" sub="VCF → VCA" :display="pct" :target="7"
+              :disabled="off(P.lpgColour)" :disabled-title="why(P.lpgColour)" />
+            <Knob :id="P.lpgDecay" name="Decay" sub="LPG tail" :display="pct" :target="8"
+              :disabled="off(P.lpgDecay)" :disabled-title="why(P.lpgDecay)" />
+            <Knob :id="P.accent" name="Accent" sub="base" :display="pct" :target="6"
+              :disabled="off(P.accent)" :disabled-title="why(P.accent)" />
           </div>
           <div class="field"><span class="lbl">Voicing</span><Seg :id="P.voiceMode" :options="[[0, 'Poly'], [1, 'Mono'], [2, 'Legato']]" /></div>
           <div class="row">
             <Stepper :id="P.voices" label="Voices" :disabled="!poly" />
-            <Knob :id="P.glide" name="Glide" curve="pow" :display="ms" />
+            <Knob :id="P.glide" name="Glide" curve="pow" :display="ms"
+              :disabled="off(P.glide)" :disabled-title="why(P.glide)" />
           </div>
           <div class="row">
             <Stepper :id="P.bendRange" label="Bend range" />

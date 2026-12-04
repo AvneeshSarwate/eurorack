@@ -90,9 +90,13 @@ struct Table {
         "Internal A", "Internal B", "Internal C", "Internal D"};
     for (uint32_t t = 0; t < NUM_TARGETS; ++t) {
       for (uint32_t s = 0; s < NUM_SOURCES; ++s) {
-        // Velocity drives accent by default, so struck engines respond to
-        // playing dynamics out of the box.
-        double def = (t == TGT_ACCENT && s == SRC_VELOCITY) ? 1.0 : 0.0;
+        // Velocity drives accent and level by default, so every engine
+        // responds to playing dynamics out of the box (as velocity patched
+        // into the hardware's LEVEL input drives both). Level at 0.75 keeps
+        // the softest notes at a quarter of full level, about -12 dB.
+        double def = 0.0;
+        if (s == SRC_VELOCITY && t == TGT_ACCENT) def = 1.0;
+        if (s == SRC_VELOCITY && t == TGT_LEVEL) def = 0.75;
         Add(MatrixParam(t, s),
             std::string(source_names[s]) + " > " + target_names[t], -1, 1, def);
       }

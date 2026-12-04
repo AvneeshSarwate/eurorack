@@ -15,6 +15,14 @@ worklet, a small JS facade, and a separate webcomponent editor in `ui/`.
 - 12 sources × 9 targets mod matrix: Amp, Env 2, Env 3, LFO 1/2, velocity, key,
   random, bend, pressure, slide, mod wheel → pitch, harmonics, timbre, morph,
   level, out/aux, accent, LPG colour, LPG decay.
+  By default velocity drives both accent (+100) and level (+75, softest notes
+  about -12 dB), as velocity into the hardware's LEVEL input drives both, so
+  every engine is velocity sensitive.
+- Accent reaches only the engines that read it (6-op FM, speech word banks,
+  inharmonic string, modal, the three drums), and the low-pass gate only runs in
+  Vactrol mode on engines without their own envelope. The editor greys out the
+  knobs and matrix rows a patch leaves without effect (`ui/src/usage.ts`),
+  Glide included outside Mono/Legato.
 - MIDI 1 input in MPE (channel 1 master, 2–16 members) or standard mode; CLAP-style
   note events, note expressions (tuning, brightness, pressure) and per-note
   parameter offsets.

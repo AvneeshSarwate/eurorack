@@ -4,6 +4,7 @@ import { startVerticalDrag } from '../drag'
 import { bip, pct } from '../format'
 import { P, SOURCES, TARGETS, engineInternals, matrixParam, slotParam } from '../model'
 import { editorKey } from '../store'
+import { unusedControls } from '../usage'
 import Knob from './Knob.vue'
 
 const store = inject(editorKey)!
@@ -23,6 +24,10 @@ const slotLabels = computed(() => {
   const internals = engineInternals(engine)
   return [0, 1, 2, 3].map((s) => internals.find((i) => i.k === store.values[slotParam(engine, s)])?.name ?? '—')
 })
+
+// Rows whose target the current engine and LPG mode leave without effect
+// are dimmed (still editable: the routing applies again on another engine).
+const unusedTargets = computed(() => unusedControls(store.values).targets)
 
 const amount = (t: number, s: number) => Math.round(store.values[matrixParam(t, s)] * 100)
 const set = (t: number, s: number, v: number) =>
@@ -90,7 +95,7 @@ const root = ref<HTMLElement>()
         </tr>
       </thead>
       <tbody>
-        <tr v-for="(target, t) in TARGETS" :key="target.name">
+        <tr v-for="(target, t) in TARGETS" :key="target.name" :class="{ off: unusedTargets.has(t) }" :title="unusedTargets.get(t)">
           <th>{{ target.name }}<span v-if="'unit' in target" class="sub">{{ target.unit }}</span><span v-else-if="'slot' in target" class="sub">{{ slotLabels[target.slot] }}</span></th>
           <td v-for="(source, s) in SOURCES" :key="source.name">
             <div

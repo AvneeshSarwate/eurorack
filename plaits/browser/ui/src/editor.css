@@ -75,6 +75,8 @@ button, select, input { font: inherit; color: inherit; }
 .knob .kval { cursor: text; }
 .knob .kedit { width: 64px; border: 1px solid var(--mod); color: var(--fg); outline: none; user-select: text; }
 .knob.big { width: 86px; }
+.knob.off { opacity: 0.35; }
+.knob.off .dial, .knob.off .kval { cursor: default; }
 .knob svg { display: block; overflow: visible; }
 .knob .kname { font-size: 10px; font-weight: 600; text-align: center; }
 .knob .ksub { font-size: 9px; color: var(--muted); text-align: center; min-height: 2.4em; line-height: 1.2; }
@@ -139,3 +141,6 @@ select { background: var(--inset); border: 1px solid var(--line); border-radius:
 .icell { position: relative; display: flex; justify-content: center; }
 .icell .badge { position: absolute; top: 0; right: 2px; }
 .icell .knob .kname { min-height: 2.6em; line-height: 1.25; }
+
+/* Matrix rows the current engine / LPG mode leave without effect (usage.ts). */
+tr.off th, tr.off .cell { opacity: 0.35; }

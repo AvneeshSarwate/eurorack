@@ -6,6 +6,9 @@ import { FLAG_LOG, FLAG_STEPPED, parameterById } from '../model'
 import { editorKey } from '../store'
 
 const props = defineProps<{
+  /** Greyed out and inert, with `disabledTitle` as its tooltip. */
+  disabled?: boolean
+  disabledTitle?: string
   id: number
   name: string
   sub?: string
@@ -61,7 +64,7 @@ const paths = computed(() => {
 
 const dragging = ref(false)
 function down(e: PointerEvent) {
-  if (e.button !== 0) return
+  if (e.button !== 0 || props.disabled) return
   if (e.altKey) {
     store.set(props.id, p.value.defaultValue)
     return
@@ -76,6 +79,7 @@ function down(e: PointerEvent) {
 }
 
 function key(e: KeyboardEvent) {
+  if (props.disabled) return
   const step = e.key === 'PageUp' || e.key === 'PageDown' ? 0.1 : e.shiftKey ? 0.001 : 0.01
   const dir = e.key === 'ArrowUp' || e.key === 'ArrowRight' || e.key === 'PageUp' ? 1
     : e.key === 'ArrowDown' || e.key === 'ArrowLeft' || e.key === 'PageDown' ? -1 : 0
@@ -95,6 +99,7 @@ const editing = ref(false)
 const text = ref('')
 const input = ref<HTMLInputElement>()
 async function edit() {
+  if (props.disabled) return
   text.value = props.display.format(value.value)
   editing.value = true
   await nextTick()
@@ -113,13 +118,14 @@ function cancel() {
 </script>
 
 <template>
-  <div class="knob" :class="{ big: size === 'big', dragging }">
+  <div class="knob" :class="{ big: size === 'big', dragging, off: disabled }" :title="disabled ? disabledTitle : undefined">
     <svg
       class="dial"
       :width="box"
       :height="box"
       :viewBox="`0 0 ${box} ${box}`"
-      tabindex="0"
+      :tabindex="disabled ? -1 : 0"
+      :aria-disabled="disabled || undefined"
       role="slider"
       :aria-label="name"
       :aria-valuemin="p.minValue"

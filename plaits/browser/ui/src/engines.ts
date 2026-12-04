@@ -6,14 +6,20 @@ export interface EngineMeta {
   harmonics: string
   timbre: string
   morph: string
+  /**
+   * Whether the engine reads Accent (struck and plucked models, 6-op FM
+   * velocity, the speech word banks that replay intonation). The others
+   * ignore it, as in the firmware.
+   */
+  accent?: boolean
 }
 
 export const ENGINES: EngineMeta[] = [
   { short: 'VA + VCF', description: 'Classic waveshapes through a resonant filter', harmonics: 'Resonance', timbre: 'Cutoff', morph: 'Shape / sub' },
   { short: 'Phase dist.', description: 'CZ-style phase distortion', harmonics: 'Mod ratio', timbre: 'Amount', morph: 'Asymmetry' },
-  { short: '6-op FM A', description: 'DX7-style 6-operator FM, patch bank 1', harmonics: 'Patch', timbre: 'Mod level', morph: 'Env stretch' },
-  { short: '6-op FM B', description: 'DX7-style 6-operator FM, patch bank 2', harmonics: 'Patch', timbre: 'Mod level', morph: 'Env stretch' },
-  { short: '6-op FM C', description: 'DX7-style 6-operator FM, patch bank 3', harmonics: 'Patch', timbre: 'Mod level', morph: 'Env stretch' },
+  { short: '6-op FM A', description: 'DX7-style 6-operator FM, patch bank 1', harmonics: 'Patch', timbre: 'Mod level', morph: 'Env stretch', accent: true },
+  { short: '6-op FM B', description: 'DX7-style 6-operator FM, patch bank 2', harmonics: 'Patch', timbre: 'Mod level', morph: 'Env stretch', accent: true },
+  { short: '6-op FM C', description: 'DX7-style 6-operator FM, patch bank 3', harmonics: 'Patch', timbre: 'Mod level', morph: 'Env stretch', accent: true },
   { short: 'Wave terrain', description: 'Orbit through a 2D terrain function', harmonics: 'Terrain', timbre: 'Path radius', morph: 'Path offset' },
   { short: 'String machine', description: 'Divide-down string ensemble playing chords', harmonics: 'Chord', timbre: 'Chorus / filter', morph: 'Registration' },
   { short: 'Chiptune', description: 'Square chords, NES triangle bass, arpeggiator on strike', harmonics: 'Chord', timbre: 'Arp / voicing', morph: 'Pulse / sync' },
@@ -24,15 +30,15 @@ export const ENGINES: EngineMeta[] = [
   { short: 'Additive', description: 'Harmonic oscillator with spectral bumps', harmonics: 'Bumps', timbre: 'Peak harmonic', morph: 'Bump shape' },
   { short: 'Wavetable', description: '8×8 wavetable banks, scanned in 2D', harmonics: 'Bank', timbre: 'Row', morph: 'Column' },
   { short: 'Chords', description: 'Four-note chords from string or organ waves', harmonics: 'Chord', timbre: 'Inversion', morph: 'Waveform' },
-  { short: 'Speech', description: 'Formant, SAM and LPC speech synthesis', harmonics: 'Synth / bank', timbre: 'Formant shift', morph: 'Phoneme / word' },
+  { short: 'Speech', description: 'Formant, SAM and LPC speech synthesis', harmonics: 'Synth / bank', timbre: 'Formant shift', morph: 'Phoneme / word', accent: true },
   { short: 'Swarm', description: 'Eight detuned grains of saw or sine', harmonics: 'Pitch spread', timbre: 'Density', morph: 'Grain length' },
   { short: 'Filtered noise', description: 'Clocked noise through resonant filters', harmonics: 'LP · BP · HP', timbre: 'Clock rate', morph: 'Resonance' },
   { short: 'Particle', description: 'Random impulses through resonant filters and reverb', harmonics: 'Freq spread', timbre: 'Density', morph: 'Reverb ↔ reso' },
-  { short: 'Inharmonic string', description: 'Karplus-Strong strings with dispersion', harmonics: 'Inharmonicity', timbre: 'Brightness', morph: 'Decay' },
-  { short: 'Modal', description: '24-mode resonator struck by a mallet', harmonics: 'Material', timbre: 'Brightness', morph: 'Decay' },
-  { short: 'Bass drum', description: 'OUT: analog 808-style · AUX: synthetic 909-style', harmonics: 'Attack / drive', timbre: 'Tone', morph: 'Decay' },
-  { short: 'Snare drum', description: 'OUT: analog 808-style · AUX: synthetic 909-style', harmonics: 'Tone ↔ noise', timbre: 'Mode balance', morph: 'Decay' },
-  { short: 'Hi-hat', description: 'Metallic square/ring-mod noise through filters', harmonics: 'Metal ↔ noise', timbre: 'HP cutoff', morph: 'Decay' },
+  { short: 'Inharmonic string', description: 'Karplus-Strong strings with dispersion', harmonics: 'Inharmonicity', timbre: 'Brightness', morph: 'Decay', accent: true },
+  { short: 'Modal', description: '24-mode resonator struck by a mallet', harmonics: 'Material', timbre: 'Brightness', morph: 'Decay', accent: true },
+  { short: 'Bass drum', description: 'OUT: analog 808-style · AUX: synthetic 909-style', harmonics: 'Attack / drive', timbre: 'Tone', morph: 'Decay', accent: true },
+  { short: 'Snare drum', description: 'OUT: analog 808-style · AUX: synthetic 909-style', harmonics: 'Tone ↔ noise', timbre: 'Mode balance', morph: 'Decay', accent: true },
+  { short: 'Hi-hat', description: 'Metallic square/ring-mod noise through filters', harmonics: 'Metal ↔ noise', timbre: 'HP cutoff', morph: 'Decay', accent: true },
 ]
 
 /** Firmware bank order: classic pitched, noise/percussion, firmware 1.2. */
