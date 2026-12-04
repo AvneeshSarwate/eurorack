@@ -14,6 +14,13 @@ export interface EditorCallbacks {
   history: (action: 'undo' | 'redo') => void
 }
 
+export type HoverTarget =
+  | { kind: 'param'; id: number; name: string }
+  | { kind: 'algorithm'; engine: number }
+
+const sameHover = (a: HoverTarget, b: HoverTarget) =>
+  a.kind === 'param' ? b.kind === 'param' && a.id === b.id : b.kind === 'algorithm' && a.engine === b.engine
+
 /** What a host history reports, for the optional undo/redo buttons (null hides them). */
 export interface HistoryState {
   canUndo: boolean
@@ -31,6 +38,11 @@ export function createEditorStore(callbacks: EditorCallbacks) {
   const activity = ref(0)
   const tab = ref<'matrix' | 'mod' | 'int'>('matrix')
   const history = ref<HistoryState | null>(null)
+  /**
+   * The control under the pointer (or keyboard focus), for the info areas:
+   * a parameter id with its display name, or an engine's algorithm summary.
+   */
+  const hover = ref<HoverTarget | null>(null)
   const pending = new Map<number, number>()
   let flushQueued = false
   // Gesture ids: a drag holds one open for its length; a discrete edit
@@ -56,6 +68,15 @@ export function createEditorStore(callbacks: EditorCallbacks) {
     activity,
     tab,
     history,
+    hover,
+    /** Point the info areas at a control; `leave` clears it only if it is still the one shown. */
+    setHover(target: HoverTarget | null, leave = false) {
+      if (leave) {
+        if (hover.value && target && sameHover(hover.value, target)) hover.value = null
+        return
+      }
+      hover.value = target
+    },
     requestHistory: (action: 'undo' | 'redo') => callbacks.history(action),
 
     /** Start of a continuous edit (a knob or matrix drag): its reports share one gesture id. */

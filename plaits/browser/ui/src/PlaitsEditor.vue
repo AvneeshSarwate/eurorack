@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, inject } from 'vue'
 import EnvCard from './components/EnvCard.vue'
+import InfoBox from './components/InfoBox.vue'
 import InternalsTab from './components/InternalsTab.vue'
 import Knob from './components/Knob.vue'
 import LfoCard from './components/LfoCard.vue'
@@ -93,11 +94,25 @@ function choosePreset(event: Event) {
                 class="eb"
                 :aria-pressed="i === engine"
                 :title="`${i} · ${ENGINES[i].short}`"
+                @pointerenter="store.setHover({ kind: 'algorithm', engine: i })"
+                @pointerleave="store.setHover({ kind: 'algorithm', engine: i }, true)"
                 @click="store.set(P.engine, i)"
               >{{ i }}</button>
             </div>
           </div>
-          <div class="engname" :title="meta.description"><b>{{ meta.short }}</b></div>
+          <div class="engname">
+            <b>{{ meta.short }}</b>
+            <span
+              class="infoicon"
+              tabindex="0"
+              role="img"
+              :aria-label="`How ${meta.short} works`"
+              @pointerenter="store.setHover({ kind: 'algorithm', engine })"
+              @pointerleave="store.setHover({ kind: 'algorithm', engine }, true)"
+              @focus="store.setHover({ kind: 'algorithm', engine })"
+              @blur="store.setHover({ kind: 'algorithm', engine }, true)"
+            >i</span>
+          </div>
           <div class="row spread">
             <Knob :id="P.harmonics" name="Harmonics" :sub="meta.harmonics" size="big" :display="pct" :target="1" />
             <Knob :id="P.timbre" name="Timbre" :sub="meta.timbre" size="big" :display="pct" :target="2" />
@@ -109,6 +124,7 @@ function choosePreset(event: Event) {
             <Knob :id="P.outAux" name="Out ⇄ Aux" :display="outAux" :target="5" :ring-scale="0.5" />
             <Knob :id="P.level" name="Level" :display="decibels" :target="4" />
           </div>
+          <InfoBox scope="main" :placeholder="`Hover a knob for what it does on ${meta.short}, or the i for how the engine works.`" />
         </section>
 
         <section class="sec">

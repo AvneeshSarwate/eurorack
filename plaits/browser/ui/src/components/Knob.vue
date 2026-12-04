@@ -72,8 +72,13 @@ function down(e: PointerEvent) {
   const u0 = toU(value.value)
   dragging.value = true
   store.beginGesture()
+  const dial = e.currentTarget as Element
   startVerticalDrag(e, (travel) => store.set(props.id, fromU(u0 + travel)), () => {
     dragging.value = false
+    // Released elsewhere: the info follows the pointer from here.
+    if (!dial.closest('.knob')?.matches(':hover')) {
+      store.setHover({ kind: 'param', id: props.id, name: props.name }, true)
+    }
     store.endGesture()
   })
 }
@@ -118,7 +123,14 @@ function cancel() {
 </script>
 
 <template>
-  <div class="knob" :class="{ big: size === 'big', dragging, off: disabled }" :title="disabled ? disabledTitle : undefined">
+  <div
+    class="knob"
+    :class="{ big: size === 'big', dragging, off: disabled }"
+    :title="disabled ? disabledTitle : undefined"
+    @pointerenter="store.setHover({ kind: 'param', id, name })"
+    @pointerleave="!dragging && store.setHover({ kind: 'param', id, name }, true)"
+    @focusin="store.setHover({ kind: 'param', id, name })"
+  >
     <svg
       class="dial"
       :width="box"

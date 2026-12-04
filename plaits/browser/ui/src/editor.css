@@ -144,3 +144,14 @@ select { background: var(--inset); border: 1px solid var(--line); border-radius:
 
 /* Matrix rows the current engine / LPG mode leave without effect (usage.ts). */
 tr.off th, tr.off .cell { opacity: 0.35; }
+
+/* Hover help (InfoBox.vue). Fixed height so the layout does not jump. */
+.info { font-size: 11px; line-height: 1.4; color: var(--fg); background: var(--inset); border: 1px solid var(--line); border-radius: 3px; padding: 6px 8px; height: 7.6em; overflow-y: auto; }
+.info b { font-weight: 600; margin-right: 2px; }
+.info .hint { color: var(--muted); }
+/* Under the engine knobs it takes the rest of the column (algorithm summaries are longer). */
+.sec > .info { flex: 1 1 auto; height: auto; min-height: 7.6em; }
+.info .inactive { display: block; margin-top: 3px; color: var(--muted); font-style: italic; }
+.engname { display: flex; align-items: center; gap: 6px; }
+.infoicon { display: inline-flex; align-items: center; justify-content: center; width: 14px; height: 14px; border-radius: 50%; border: 1px solid var(--muted); color: var(--muted); font: italic 600 10px/1 Georgia, serif; cursor: help; flex: none; }
+.infoicon:hover, .infoicon:focus-visible { color: var(--accent); border-color: var(--accent); outline: none; }

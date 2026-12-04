@@ -116,7 +116,9 @@ export const TARGETS = [
 
 // Engine internals: 2000 + 16 * engine + k (k < 12), slots A..D at k = 12..15.
 export const SLOT_NAMES = ['A', 'B', 'C', 'D'] as const
-export const internalParam = (engine: number, k: number) => 2000 + 16 * engine + k
+/** First engine-internal parameter id: 2000 + 16·engine + k. */
+export const INTERNAL_PARAM_BASE = 2000
+export const internalParam = (engine: number, k: number) => INTERNAL_PARAM_BASE + 16 * engine + k
 export const slotParam = (engine: number, slot: number) => internalParam(engine, 12 + slot)
 export const INTERNAL_TARGET_BASE = 9
 

@@ -23,6 +23,14 @@ worklet, a small JS facade, and a separate webcomponent editor in `ui/`.
   Vactrol mode on engines without their own envelope. The editor greys out the
   knobs and matrix rows a patch leaves without effect (`ui/src/usage.ts`),
   Glide included outside Mono/Legato.
+- Hover help: hovering a knob explains what it does on the current engine, in a
+  text box under the engine knobs (engine and voice controls) and under the
+  Internals knobs. The i next to the engine name, or hovering an engine button,
+  summarises how that engine makes sound. The text lives in
+  `ui/scripts/engine-info.json`, written from each engine's DSP source; after
+  editing it, run `node ui/scripts/write-engine-info.mjs` to regenerate
+  `ui/src/data/engineInfo.ts`. The script checks that every engine and internal
+  is covered.
 - MIDI 1 input in MPE (channel 1 master, 2–16 members) or standard mode; CLAP-style
   note events, note expressions (tuning, brightness, pressure) and per-note
   parameter offsets.

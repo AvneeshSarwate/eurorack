@@ -3,6 +3,7 @@ import { computed, inject } from 'vue'
 import { quantity } from '../format'
 import { FLAG_STEPPED, INTERNAL_TARGET_BASE, P, SLOT_NAMES, engineInternals, slotParam } from '../model'
 import { editorKey } from '../store'
+import InfoBox from './InfoBox.vue'
 import Knob from './Knob.vue'
 
 const store = inject(editorKey)!
@@ -44,6 +45,7 @@ function assign(slot: number, event: Event) {
         />
       </div>
     </div>
+    <InfoBox scope="internals" placeholder="Hover an internal for what it shapes. Internals are the engine's built-in constants; assign one to a slot A–D to modulate it from the matrix." />
   </div>
   <div v-else class="lbl">—</div>
 </template>
